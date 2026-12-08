@@ -1,0 +1,200 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useStore } from '@/lib/store';
+import { t as getT } from '@/i18n';
+import { OrderStatusBadge } from '../components';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table';
+import { Search, Download, Repeat2, ChevronLeft, ChevronRight, Package } from 'lucide-react';
+import { toast } from 'sonner';
+
+interface Order {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: number;
+  currency: string;
+  createdAt: string;
+  itemCount: number;
+  thumbnail: string | null;
+}
+
+const STATUSES = ['all', 'PENDING', 'PROCESSING', 'SHIPPED', 'ON_THE_WAY', 'DELIVERED', 'CANCELLED', 'REFUNDED'];
+
+export default function MyOrdersPage() {
+  const { locale } = useStore();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState('all');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const fetchOrders = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const params = new URLSearchParams({ page: String(page), limit: '12', sort });
+      if (status !== 'all') params.set('status', status);
+      if (search) params.set('search', search);
+      const res = await fetch(`/api/account/orders?${params.toString()}`);
+      const data = await res.json();
+      setOrders(data.orders || []);
+      setTotalPages(data.totalPages || 1);
+    } catch {
+      toast.error('Failed to load orders');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [page, status, search, sort]);
+
+  useEffect(() => { fetchOrders(); }, [fetchOrders]);
+
+  const handleDebounce = useCallback((v: string) => {
+    setPage(1);
+    setSearch(v);
+  }, []);
+
+  const rebuy = async (id: string) => {
+    try {
+      const res = await fetch(`/api/account/orders/${id}/rebuy`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      toast.success('Items added to cart');
+    } catch {
+      toast.error('Could not add items to cart');
+    }
+  };
+
+  const downloadInvoice = (order: Order) => {
+    // Server-rendered invoice would live at /api/account/orders/[id]/invoice; for now export a summary.
+    const rows = [
+      ['Order', order.orderNumber],
+      ['Date', new Date(order.createdAt).toLocaleString()],
+      ['Status', order.status],
+      ['Total', `${order.total} ${order.currency}`],
+    ];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${order.orderNumber}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Invoice exported');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="font-playfair text-2xl font-bold">{getT(locale, 'account.orders')}</h1>
+        <p className="text-sm text-muted-foreground">{getT(locale, 'account.orderHistory')}</p>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search order # or email"
+            defaultValue={search}
+            onChange={(e) => {
+              const v = e.target.value;
+              setTimeout(() => handleDebounce(v), 350);
+            }}
+            className="pl-9"
+          />
+        </div>
+        <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
+          <SelectTrigger className="w-44"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            {STATUSES.filter(s => s !== 'all').map(s => (
+              <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={sort} onValueChange={(v) => { setSort(v); setPage(1); }}>
+          <SelectTrigger className="w-40"><SelectValue placeholder="Sort" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="newest">Newest</SelectItem>
+            <SelectItem value="oldest">Oldest</SelectItem>
+            <SelectItem value="highest">Highest total</SelectItem>
+            <SelectItem value="lowest">Lowest total</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Table */}
+      <div className="rounded-md border bg-card">
+        {isLoading ? (
+          <div className="space-y-2 p-4">
+            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-14 w-full" />)}
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="p-12 text-center">
+            <Package className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">No orders found</p>
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Items</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {orders.map((o) => (
+                <TableRow key={o.id}>
+                  <TableCell className="font-medium">
+                    <Link href={`/account/orders/${o.id}`} className="hover:underline">{o.orderNumber}</Link>
+                  </TableCell>
+                  <TableCell>{new Date(o.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell>{o.itemCount}</TableCell>
+                  <TableCell><OrderStatusBadge status={o.status} /></TableCell>
+                  <TableCell className="text-right">{o.total} {o.currency}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link href={`/account/orders/${o.id}`} title="View"><Package className="h-4 w-4" /></Link>
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => rebuy(o.id)} title="Buy again">
+                      <Repeat2 className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => downloadInvoice(o)} title="Invoice">
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+          <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-4 w-4" /></Button>
+        </div>
+      )}
+    </div>
+  );
+}

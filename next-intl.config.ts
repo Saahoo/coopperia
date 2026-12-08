@@ -1,0 +1,31 @@
+import { defineRouting } from 'next-intl/routing';
+
+export default defineRouting({
+  locales: ['en', 'tr'],
+  defaultLocale: 'en',
+  localePrefix: 'always',
+  pathnames: {
+    '/': '/',
+    '/shop': '/shop',
+    '/product/[slug]': '/product/[slug]',
+    '/cart': '/cart',
+    '/checkout': '/checkout',
+    '/account': '/account',
+    '/account/orders': '/account/orders',
+    '/account/orders/[id]': '/account/orders/[id]',
+    '/account/profile': '/account/profile',
+    '/account/addresses': '/account/addresses',
+    '/contact': '/contact',
+    '/about': '/about',
+    '/admin': '/admin',
+    '/admin/products': '/admin/products',
+    '/admin/orders': '/admin/orders',
+    '/admin/users': '/admin/users',
+    '/login': '/login',
+    '/register': '/register',
+    '/shipping-returns': '/shipping-returns',
+    '/privacy-policy': '/privacy-policy',
+    '/terms-of-service': '/terms-of-service',
+    '/faq': '/faq',
+  },
+});
