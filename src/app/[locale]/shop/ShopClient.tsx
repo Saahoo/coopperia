@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { t as getT } from '@/i18n';
+import { createT } from '@/i18n';
 import { ProductCard } from '@/components/product-card';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,14 +24,16 @@ interface Category {
 
 interface ShopClientProps {
   categories: Category[];
+  categoryLabels: Record<string, string>;
+  locale: string;
   initialCategory: string;
   initialPage: number;
   initialSort: string;
-  t: (key: string) => string;
 }
 
-export function ShopClient({ categories, initialCategory, initialPage, initialSort, t }: ShopClientProps) {
-  const { locale, activeSection, setActiveSection } = useStore();
+export function ShopClient({ categories, categoryLabels, locale, initialCategory, initialPage, initialSort }: ShopClientProps) {
+  const { activeSection, setActiveSection } = useStore();
+  const t = createT(locale as any);
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -45,8 +47,8 @@ export function ShopClient({ categories, initialCategory, initialPage, initialSo
   const [total, setTotal] = useState(0);
 
   const filterOptions = [
-    { value: 'all', labelKey: 'products.filterAll' },
-    ...categories.map((cat) => ({ value: cat.slug, labelKey: `categories.${cat.slug.replace('-', '')}` })),
+    { value: 'all', label: t('products.filterAll') },
+    ...categories.map((cat) => ({ value: cat.slug, label: categoryLabels[cat.slug] ?? cat.name })),
   ];
 
   const sortOptions = [
@@ -139,7 +141,7 @@ export function ShopClient({ categories, initialCategory, initialPage, initialSo
                 className="min-h-[40px]"
                 onClick={() => handleFilterChange(opt.value)}
               >
-                {t(opt.labelKey)}
+                {opt.label}
               </Button>
             ))}
           </div>
