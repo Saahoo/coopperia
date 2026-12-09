@@ -26,3 +26,5 @@ supabase/
 qa_auth_test.mjs
 body6.html
 *.bak
+.vercel
+.env*
