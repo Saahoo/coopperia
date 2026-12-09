@@ -211,6 +211,7 @@
     "verifying": "E-postanız doğrulanıyor...",
     "verifyFailed": "E-postanızı doğrulayamadik. Lütfen tekrar deneyin.",
     "registerFailed": "Kayıt başarısız. Lütfen tekrar deneyin.",
+    "verificationSendFailed": "Doğrulama e-postasını gönderemedik. Lütfen adresinizi kontrol edip tekrar deneyin.",
     "genericError": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
   },
   "account": {

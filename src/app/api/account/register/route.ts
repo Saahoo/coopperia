@@ -49,7 +49,13 @@ export async function POST(request: NextRequest) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const verifyUrl = `${appUrl}/verify-email?token=${encodeURIComponent(token)}${locale === 'tr' ? '&locale=tr' : ''}`;
     const sent = await sendVerificationEmail({ to: email, name: user.name || undefined, verifyUrl, locale });
-    if (!sent.success) console.error('[register] verification email failed for', email, sent.error);
+    if (!sent.success) {
+      console.error('[register] verification email failed for', email, sent.error);
+      // Clean up the pending account so the user can retry cleanly once email is configured.
+      await db.user.delete({ where: { id: user.id } }).catch(() => {});
+      await db.verificationToken.deleteMany({ where: { identifier: email } }).catch(() => {});
+      return NextResponse.json({ error: 'verification_email_failed' }, { status: 502 });
+    }
 
     // Success WITHOUT a session — the user must verify before signing in.
     return NextResponse.json(

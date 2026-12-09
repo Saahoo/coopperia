@@ -247,6 +247,7 @@
     "verifying": "Verifying your email...",
     "verifyFailed": "We couldn't verify your email. Please try again.",
     "registerFailed": "Registration failed. Please try again.",
+    "verificationSendFailed": "We couldn't send the verification email. Please check your address and try again.",
     "genericError": "Something went wrong. Please try again."
   },
   "admin": {

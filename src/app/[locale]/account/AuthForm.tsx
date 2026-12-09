@@ -100,7 +100,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         });
         const data = await res.json();
         if (!res.ok) {
-          setError(data.error || getT(locale, 'auth.registerFailed'));
+          setError(
+            data.error === 'verification_email_failed'
+              ? getT(locale, 'auth.verificationSendFailed')
+              : data.error || getT(locale, 'auth.registerFailed')
+          );
           setIsLoading(false);
           return;
         }
