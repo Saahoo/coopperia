@@ -111,9 +111,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           setIsLoading(false);
           return;
         }
-        // Do NOT log the user in — show the verification-sent screen.
-        setPendingEmail(email);
-        setIsLoading(false);
+        if (data.message === 'registered') {
+          // Auto-confirmed (email confirmation off) — the route set the session
+          // cookies, so the user is logged in; go to their intended page.
+          router.push(callbackUrl);
+          router.refresh();
+          setIsLoading(false);
+        } else {
+          // Confirmation required — show the verification-sent screen.
+          setPendingEmail(email);
+          setIsLoading(false);
+        }
       }
     } catch {
       setError(getT(locale, 'auth.genericError'));

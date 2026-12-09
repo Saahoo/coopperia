@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { db } from '@/lib/db';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { checkRateLimit, recordSend } from '@/lib/rate-limit';
 
-// Member registration via Supabase Auth. Supabase sends the built-in
-// confirmation email (rate-limited/unbranded) and creates the auth user.
-// We link it to the app's custom User row (supabaseId) so addresses/cart/orders
-// keep working. No session is returned — the user must verify first.
+// Member registration via Supabase Auth. We link it to the app's custom User
+// row (supabaseId) so addresses/cart/orders keep working.
+// If email confirmation is OFF (auto-confirm), we mark the user verified, log
+// them in (set the auth session cookies) and return 'registered'.
+// If confirmation is ON, we return 'verification_sent' and the user verifies first.
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -40,10 +41,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email already in use' }, { status: 409 });
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const supabase = await createSupabaseServerClient();
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
 
     const { data, error } = await supabase.auth.signUp({
@@ -75,23 +73,27 @@ export async function POST(request: NextRequest) {
 
     if (data.user) {
       const row = await db.user.findUnique({ where: { email } });
-      if (row) {
-        await db.user.update({
-          where: { id: row.id },
-          data: { supabaseId: data.user.id, name: body.name, emailVerified: row.emailVerified },
-        });
-      } else {
-        await db.user.create({
-          data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: null },
-        });
+      if (data.session) {
+        // Auto-confirmed (email confirmation off): mark verified + log the user in.
+        const verified = new Date();
+        if (row) {
+          await db.user.update({ where: { id: row.id }, data: { supabaseId: data.user.id, name: body.name, emailVerified: verified } });
+        } else {
+          await db.user.create({ data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: verified } });
+        }
+        await supabase.auth.setSession(data.session);
+        return NextResponse.json({ user: { email, name: body.name }, message: 'registered' }, { status: 201 });
       }
+      // Confirmation required (email confirmation on): user verifies first.
+      if (row) {
+        await db.user.update({ where: { id: row.id }, data: { supabaseId: data.user.id, name: body.name, emailVerified: row.emailVerified } });
+      } else {
+        await db.user.create({ data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: null } });
+      }
+      return NextResponse.json({ user: { email, name: body.name }, message: 'verification_sent' }, { status: 201 });
     }
 
-    // Success WITHOUT a session — the user must verify (built-in email sent).
-    return NextResponse.json(
-      { user: { email, name: body.name }, message: 'verification_sent' },
-      { status: 201 }
-    );
+    return NextResponse.json({ message: 'verification_sent' }, { status: 201 });
   } catch (err) {
     console.error('[register] failed:', err);
     return NextResponse.json({ error: 'Registration failed' }, { status: 500 });
