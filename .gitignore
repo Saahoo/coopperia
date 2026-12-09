@@ -22,7 +22,7 @@ yarn-error.log*
 *.tsbuildinfo
 
 # stray QA / leftover / backup files (not part of the app)
-supabase/
+/supabase/
 qa_auth_test.mjs
 body6.html
 *.bak
