@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireUser } from '@/lib/account-auth';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import bcrypt from 'bcryptjs';
 
 // Get account settings/profile
@@ -38,15 +39,19 @@ export async function PATCH(request: NextRequest) {
     }
     if (body.image !== undefined) data.image = body.image;
 
-    // Change password (with current-password confirmation)
-    if (body.currentPassword && body.newPassword) {
-      const user = await db.user.findUnique({ where: { id: session!.user.id }, select: { passwordHash: true } });
-      if (!user?.passwordHash) return NextResponse.json({ error: 'No password set' }, { status: 400 });
-      const valid = await bcrypt.compare(body.currentPassword, user.passwordHash);
-      if (!valid) return NextResponse.json({ error: 'Current password is incorrect' }, { status: 400 });
+    // Change password — Supabase Auth is authoritative (session-authenticated).
+    if (body.newPassword) {
       if (body.newPassword.length < 8) {
         return NextResponse.json({ error: 'New password must be at least 8 characters' }, { status: 400 });
       }
+      const supabase = await createSupabaseServerClient();
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser();
+      if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      const { error } = await supabase.auth.updateUser({ password: body.newPassword });
+      if (error) return NextResponse.json({ error: 'Failed to update password' }, { status: 400 });
+      // Keep the custom Prisma hash in sync (legacy/read paths).
       data.passwordHash = await bcrypt.hash(body.newPassword, 12);
     }
 

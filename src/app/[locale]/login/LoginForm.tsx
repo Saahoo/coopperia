@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Lock, Shield, Loader2, AlertCircle } from 'lucide-react';
-import { signIn } from 'next-auth/react';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { toast } from 'sonner';
 
 export function LoginForm() {
@@ -25,6 +25,7 @@ export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const { client } = useSupabaseAuth();
 
   useEffect(() => {
     // Check if 2FA is enabled for this user (via a lightweight probe)
@@ -37,13 +38,8 @@ export function LoginForm() {
 
     try {
       if (step === 'credentials') {
-        const result = await signIn('credentials', {
-          email,
-          password,
-          redirect: false,
-        });
-
-        if (result?.error) {
+        const { error: authError } = await client.auth.signInWithPassword({ email, password });
+        if (authError) {
           setError(getT(locale, 'admin.invalidCredentials'));
           return;
         }

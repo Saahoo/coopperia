@@ -43,7 +43,8 @@ model User {
   image         String?
   role          Role      @default(USER)
   emailVerified DateTime?
-  totpSecret   String?
+   supabaseId String? @unique
+   totpSecret String?
   twoFactorEnabled Boolean @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

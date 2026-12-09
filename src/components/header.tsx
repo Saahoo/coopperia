@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { useStore } from '@/lib/store';
 import { t } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -57,14 +57,14 @@ const accountLinks = [
 export function Header() {
   const { locale, setLocale, cart, setCartOpen, setActiveSection, pendingScroll, setPendingScroll } =
     useStore();
-  const { data: session } = useSession();
+  const { user, signOut } = useSupabaseAuth();
   const pathname = usePathname();
   const router = useRouter();
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const loggedIn = !!session;
+  const loggedIn = !!user;
   const onAuthPage = pathname.includes('/account/login') || pathname.includes('/account/register');
-  const userName = session?.user?.name?.split(' ')?.[0] ?? '';
+  const userName = user?.name?.split(' ')?.[0] ?? '';
 
   // next/navigation returns the locale-prefixed path, e.g. "/en" or "/en/faq".
   const homePath = `/${locale}`;
@@ -165,7 +165,7 @@ export function Header() {
       ))}
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        onClick={() => signOut({ callbackUrl: homePath })}
+        onClick={async () => { await signOut(); window.location.href = homePath; }}
         className="flex items-center gap-2 text-destructive focus:text-destructive"
       >
         <LogOut className="h-4 w-4" />
@@ -227,7 +227,7 @@ export function Header() {
                   <Button
                     variant="ghost"
                     className="justify-start min-h-[44px] font-medium text-destructive"
-                    onClick={() => signOut({ callbackUrl: homePath })}
+                    onClick={async () => { await signOut(); window.location.href = homePath; }}
                   >
                     <LogOut className="mr-2 h-4 w-4" />
                     {t(locale, 'header.logout')}
@@ -320,7 +320,7 @@ export function Header() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
-                    <DropdownMenuLabel className="truncate">{session?.user?.email ?? ''}</DropdownMenuLabel>
+                    <DropdownMenuLabel className="truncate">{user?.email ?? ''}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {accountMenu(false)}
                   </DropdownMenuContent>
@@ -357,7 +357,7 @@ export function Header() {
               <DropdownMenuContent align="end" className="w-52">
                 {loggedIn ? (
                   <>
-                    <DropdownMenuLabel className="truncate">{session?.user?.email ?? ''}</DropdownMenuLabel>
+                    <DropdownMenuLabel className="truncate">{user?.email ?? ''}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {accountMenu(false)}
                   </>

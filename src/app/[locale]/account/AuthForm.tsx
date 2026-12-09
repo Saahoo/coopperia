@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { useStore } from '@/lib/store';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [pendingEmail, setPendingEmail] = useState('');
   const [needsVerification, setNeedsVerification] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const { client } = useSupabaseAuth();
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -78,9 +79,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setIsLoading(true);
     try {
       if (isLogin) {
-        const result = await signIn('credentials', { email, password, redirect: false });
-        if (result?.error) {
-          if (result.code === 'EMAIL_NOT_VERIFIED') {
+        const { error: authError } = await client.auth.signInWithPassword({ email, password });
+        if (authError) {
+          if (/confirm|not confirmed/i.test(authError.message)) {
             setPendingEmail(email);
             setNeedsVerification(true);
           } else {
@@ -101,9 +102,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         const data = await res.json();
         if (!res.ok) {
           setError(
-            data.error === 'verification_email_failed'
-              ? getT(locale, 'auth.verificationSendFailed')
-              : data.error || getT(locale, 'auth.registerFailed')
+            data.error === 'rate_limited'
+              ? 'Too many sign-up attempts. Please try again later.'
+              : data.error === 'verification_email_failed'
+                ? getT(locale, 'auth.verificationSendFailed')
+                : data.error || getT(locale, 'auth.registerFailed')
           );
           setIsLoading(false);
           return;

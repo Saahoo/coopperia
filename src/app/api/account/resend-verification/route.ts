@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
-import { checkRateLimit, recordSend, generateToken, tokenExpiry } from '@/lib/rate-limit';
-import { sendVerificationEmail } from '@/lib/email';
+import { createClient } from '@supabase/supabase-js';
+import { checkRateLimit, recordSend } from '@/lib/rate-limit';
 
 /**
  * POST /api/account/resend-verification
- * Body: { email: string, locale?: 'en' | 'tr' }
- * Rate-limited (max 3/hour per address, 60s cooldown). Never reveals whether
- * the account exists or is already verified (anti-enumeration).
+ * Body: { email, locale? }. Resends the Supabase signup confirmation email
+ * (built-in). Rate-limited; never reveals account state (anti-enumeration).
  */
 export async function POST(request: NextRequest) {
   try {
@@ -28,29 +26,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const user = await db.user.findUnique({ where: { email } });
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
 
-    if (user && !user.emailVerified) {
-      const token = generateToken();
-      // Replace any previous outstanding tokens for this address.
-      await db.verificationToken.deleteMany({ where: { identifier: email } });
-      await db.verificationToken.create({
-        data: { identifier: email, token, expires: tokenExpiry() },
-      });
-
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-      const verifyUrl = `${appUrl}/verify-email?token=${encodeURIComponent(token)}${locale === 'tr' ? '&locale=tr' : ''}`;
-
-      const sent = await sendVerificationEmail({
-        to: email,
-        name: user.name || undefined,
-        verifyUrl,
-        locale,
-      });
-      if (!sent.success) {
-        console.error('[resend-verification] send failed for', email);
-      }
-    }
+    await supabase
+      .auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/verify-email` } })
+      .catch(() => {});
 
     recordSend(rlKey);
     // Generic success (no account enumeration).

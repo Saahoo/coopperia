@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { useStore } from '@/lib/store';
 import { t as getT } from '@/i18n';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -69,7 +69,7 @@ function getProductImage(product: any): string {
 }
 
 export function CheckoutDialog() {
-  const { data: session } = useSession();
+  const { user } = useSupabaseAuth();
   const { locale, cart, isCheckoutOpen, setCheckoutOpen, clearCart } = useStore();
   const isMobile = useIsMobile();
   const [formData, setFormData] = useState<FormData>(initialFormData);
@@ -238,9 +238,9 @@ export function CheckoutDialog() {
           </div>
           {/* Account prompt: login / create account, guest checkout always allowed */}
           <div className="mt-4 rounded-lg border border-border bg-muted/40 p-3">
-            {session ? (
+            {user ? (
               <p className="text-xs text-muted-foreground">
-                {getT(locale, 'checkout.orderedAs')}: <span className="font-medium text-foreground">{session.user?.email}</span>
+                {getT(locale, 'checkout.orderedAs')}: <span className="font-medium text-foreground">{user?.email}</span>
               </p>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2">

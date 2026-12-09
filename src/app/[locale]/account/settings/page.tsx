@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { User, Shield, Download, Trash2, Loader2, KeyRound, Globe } from 'lucide-react';
 import { toast } from 'sonner';
-import { signOut } from 'next-auth/react';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 
 export default function SettingsPage() {
   const { locale } = useStore();
@@ -26,6 +26,7 @@ export default function SettingsPage() {
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const { signOut } = useSupabaseAuth();
 
   const fetchUser = useCallback(async () => {
     try {
@@ -113,7 +114,8 @@ export default function SettingsPage() {
     try {
       const res = await fetch('/api/account/settings', { method: 'DELETE' });
       if (!res.ok) throw new Error();
-      await signOut({ callbackUrl: '/' });
+      await signOut();
+      window.location.href = '/';
     } catch {
       toast.error('Failed to delete account');
     } finally {

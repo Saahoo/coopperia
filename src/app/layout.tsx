@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
-import { AuthProvider } from '@/components/auth-provider';
+import { SupabaseAuthProvider } from '@/lib/supabase/provider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -68,9 +68,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} antialiased bg-background text-foreground`}>
-        <AuthProvider>
+        <SupabaseAuthProvider>
           {children}
-        </AuthProvider>
+        </SupabaseAuthProvider>
         <Toaster />
       </body>
     </html>

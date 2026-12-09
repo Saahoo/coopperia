@@ -24,7 +24,7 @@ import {
   X,
   PackageOpen,
 } from 'lucide-react';
-import { signOut } from 'next-auth/react';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 
 const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/reset-password'];
 
@@ -36,6 +36,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { signOut } = useSupabaseAuth();
 
   const isAuthPage = AUTH_PAGES.some((p) => pathname.includes(p));
 
@@ -162,7 +163,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <Button
             variant="ghost"
             className="w-full justify-start min-h-[44px] text-muted-foreground"
-            onClick={() => signOut({ callbackUrl: '/' })}
+            onClick={async () => { await signOut(); window.location.href = '/'; }}
           >
             <LogOut className="mr-2 h-4 w-4" />
             {getT(locale, 'auth.logout')}
@@ -188,7 +189,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
               {sections.flatMap((s) => s.items).map(navLink)}
             </nav>
             <div className="border-t border-border p-3">
-              <Button variant="ghost" className="w-full justify-start min-h-[44px]" onClick={() => signOut({ callbackUrl: '/' })}>
+              <Button variant="ghost" className="w-full justify-start min-h-[44px]" onClick={async () => { await signOut(); window.location.href = '/'; }}>
                 <LogOut className="mr-2 h-4 w-4" />
                 {getT(locale, 'auth.logout')}
               </Button>

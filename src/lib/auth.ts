@@ -106,6 +106,7 @@ export const authOptions = {
   },
 };
 
-export const { handlers, signIn, signOut, auth } = NextAuth(authOptions);
-
-export type { Role };
+export const { handlers } = NextAuth(authOptions);
+export { auth, getCurrentUser, requireUser, requireAdmin } from './supabase/auth';
+export type { AppUser } from './supabase/auth';
+export type { Role } from '@prisma/client';
