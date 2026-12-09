@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { ShopClient } from './ShopClient';
 
 interface Props {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     category?: string;
     page?: string;
@@ -11,22 +12,24 @@ interface Props {
   }>;
 }
 
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const params = await searchParams;
-  const t = await getTranslations('products');
-  
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'products' });
+
   return {
     title: t('title'),
     description: t('subtitle'),
   };
 }
 
-export default async function ShopPage({ searchParams }: Props) {
-  const params = await searchParams;
-  const t = await getTranslations('products');
-  const category = params.category || 'all';
-  const page = parseInt(params.page || '1');
-  const sort = params.sort || 'newest';
+export default async function ShopPage({ params, searchParams }: Props) {
+  const { locale } = await params;
+  const search = await searchParams;
+  const t = await getTranslations({ locale, namespace: 'products' });
+
+  const category = search.category || 'all';
+  const page = parseInt(search.page || '1');
+  const sort = search.sort || 'newest';
 
   const categories = await db.category.findMany({
     where: { isActive: true },
