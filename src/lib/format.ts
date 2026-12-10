@@ -1,11 +1,18 @@
 export function formatPrice(value: number, locale: string = 'en'): string {
-  const numberLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
-  return new Intl.NumberFormat(numberLocale, {
-    style: 'currency',
-    currency: 'TRY',
+  if (locale === 'tr') {
+    return new Intl.NumberFormat('tr-TR', {
+      style: 'currency',
+      currency: 'TRY',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
+
+  const number = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+  return `₺${number}`;
 }
 
 const CATEGORY_NAMES: Record<string, string> = {
