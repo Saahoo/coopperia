@@ -19,8 +19,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const searchParams = useSearchParams();
   const isLogin = mode === 'login';
   // return_to (protected page / checkout) wins; else callbackUrl; else homepage (NOT profile).
-  const callbackUrl =
+  const requestedCallback =
     searchParams.get('return_to') || searchParams.get('callbackUrl') || `/${locale}/`;
+
+  const callbackUrl = requestedCallback.startsWith('/') && !requestedCallback.startsWith('//') && !requestedCallback.includes('\\') ? requestedCallback : `/${locale}/`;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -31,7 +33,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [pendingEmail, setPendingEmail] = useState('');
   const [needsVerification, setNeedsVerification] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const { client } = useSupabaseAuth();
+  const { refresh } = useSupabaseAuth();
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -79,17 +81,21 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setIsLoading(true);
     try {
       if (isLogin) {
-        const { error: authError } = await client.auth.signInWithPassword({ email, password });
-        if (authError) {
-          if (/confirm|not confirmed/i.test(authError.message)) {
-            setPendingEmail(email);
-            setNeedsVerification(true);
-          } else {
-            setError(getT(locale, 'auth.invalidCredentials'));
-          }
+        const res = await fetch('/api/account/signin', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (data.error === 'EMAIL_NOT_VERIFIED') { setPendingEmail(email); setNeedsVerification(true); }
+          else setError(data.error || getT(locale, 'auth.invalidCredentials'));
           setIsLoading(false);
           return;
         }
+        if (data.requiresMfa) {
+          router.push(`/${locale}/login?mfa=1&callbackUrl=${encodeURIComponent(callbackUrl)}`);
+          return;
+        }
+        await refresh();
         toast.success(getT(locale, 'auth.welcomeBack'));
         router.push(callbackUrl);
         router.refresh();
@@ -114,6 +120,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         if (data.message === 'registered') {
           // Auto-confirmed (email confirmation off) — the route set the session
           // cookies, so the user is logged in; go to their intended page.
+          await refresh();
           router.push(callbackUrl);
           router.refresh();
           setIsLoading(false);

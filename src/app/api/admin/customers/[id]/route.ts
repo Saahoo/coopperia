@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin, handleError, jsonError, getClientIp } from '@/lib/admin-auth';
 import { AuditAction } from '@prisma/client';
+import { updateAppPassword } from '@/lib/supabase/provision';
 
 async function logAudit(action: AuditAction, entity: string, entityId: string | null, details: unknown, session: any, ip: string) {
   try {
@@ -51,13 +52,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const data: any = {};
     if (body.name !== undefined) data.name = body.name;
-    if (body.email !== undefined) data.email = body.email;
+    if (body.email !== undefined && body.email !== existing.email) return jsonError('Email changes must be confirmed through Supabase Auth');
     if (body.role !== undefined) data.role = body.role;
     if (body.image !== undefined) data.image = body.image;
-    if (body.passwordHash && body.password) {
-      const bcrypt = await import('bcryptjs');
-      data.passwordHash = await bcrypt.hash(body.password, 12);
-    }
+    if (body.password) data.passwordHash = await updateAppPassword(existing, body.password);
 
     const user = await db.user.update({ where: { id }, data });
     await logAudit('UPDATE', 'Customer', id, { changes: Object.keys(body) }, session, ip);

@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { checkRateLimit, recordSend } from '@/lib/rate-limit';
+import { AuthConfigurationError } from '@/lib/supabase/config';
 
 // Member registration via Supabase Auth. We link it to the app's custom User
 // row (supabaseId) so addresses/cart/orders keep working.
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    if (!body.email || !body.password || !body.name) {
+    if (typeof body.email !== 'string' || typeof body.password !== 'string' || typeof body.name !== 'string' || !body.name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())) {
       return NextResponse.json({ error: 'Name, email and password are required' }, { status: 400 });
     }
     if (body.password.length < 8) {
@@ -55,51 +56,32 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-          const rl = error.status === 429 || /rate limit/i.test(error.message ?? '') || (error as any).code === 'over_email_send_rate_limit';
-          if (rl) {
-            return NextResponse.json(
-              { error: 'rate_limited', message: 'Too many sign-up attempts. Please try again later.' },
-              { status: 429 }
-            );
-          }
-          // If there's a pending (unconfirmed) account, resend the confirmation.
-          if (existing && !existing.emailVerified) {
-            await supabase.auth
-              .resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/auth/callback` } })
-              .catch(() => {});
-            return NextResponse.json({ message: 'verification_sent' }, { status: 201 });
-          }
-          return NextResponse.json({ error: 'Email already in use' }, { status: 409 });
-        }
+      if (error.status === 429) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+      if (error.code === 'user_already_exists') return NextResponse.json({ error: 'Email already in use' }, { status: 409 });
+      // Don't disguise configuration, SMTP, network or password-policy failures
+      // as a duplicate email or a successful verification email.
+      return NextResponse.json({ error: 'Registration is temporarily unavailable. Please try again later.' }, { status: 503 });
+    }
 
-    if (data.user) {
-          const row = await db.user.findUnique({ where: { email } });
-          const verified = new Date();
-          const password = body.password || '';
-          const saltRounds = 12;
-          const passwordHash = await bcrypt.hash(password, saltRounds);
-          // Always auto-verify the user so they can log in immediately
-          // (no "verification email required" flow that relies on Supabase SMTP)
-          if (row) {
-            await db.user.update({
-              where: { id: row.id },
-              data: { supabaseId: data.user.id, name: body.name, emailVerified: verified, passwordHash },
-            });
-          } else {
-            await db.user.create({
-              data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: verified, passwordHash },
-            });
-          }
-          // Establish the auth session so the user is logged in right away
-          if (data.session) {
-            await supabase.auth.setSession(data.session);
-          }
-          return NextResponse.json({ user: { email, name: body.name }, message: 'registered' }, { status: 201 });
-        }
-
-    return NextResponse.json({ message: 'verification_sent' }, { status: 201 });
+    if (!data.user) return NextResponse.json({ error: 'Registration failed' }, { status: 503 });
+    if (!data.session) {
+      // Confirmation is owned by Supabase, not Prisma. The callback will create
+      // or link the app row only after email ownership has been verified.
+      return NextResponse.json({ message: 'verification_sent' }, { status: 201 });
+    }
+    const row = await db.user.findUnique({ where: { email } });
+    if (row?.supabaseId && row.supabaseId !== data.user.id) {
+      await supabase.auth.signOut();
+      return NextResponse.json({ error: 'Account link conflict. Contact the site administrator.' }, { status: 409 });
+    }
+    const passwordHash = await bcrypt.hash(body.password, 12);
+    await db.user.upsert({
+      where: { email },
+      create: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: new Date(), passwordHash },
+      update: { supabaseId: data.user.id, name: body.name, emailVerified: new Date(), passwordHash },
+    });
+    return NextResponse.json({ message: 'registered' }, { status: 201 });
   } catch (err) {
-    console.error('[register] failed:', err);
-    return NextResponse.json({ error: 'Registration failed' }, { status: 500 });
+    return NextResponse.json({ error: err instanceof AuthConfigurationError ? err.message : 'Registration failed' }, { status: 503 });
   }
 }

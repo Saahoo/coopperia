@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin, handleError, jsonError, getClientIp } from '@/lib/admin-auth';
 import { AuditAction, Role } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { createAppUser } from '@/lib/supabase/provision';
 
 async function logAudit(action: AuditAction, entity: string, entityId: string | null, details: unknown, session: any, ip: string) {
   try {
@@ -44,16 +44,9 @@ export async function POST(request: NextRequest) {
     const existing = await db.user.findUnique({ where: { email: body.email } });
     if (existing) return jsonError('User with this email already exists', 409);
 
-    const passwordHash = await bcrypt.hash(body.password, 12);
-    const user = await db.user.create({
-      data: {
-        email: body.email,
-        name: body.name,
-        passwordHash,
-        role: body.role === 'ADMIN' ? 'ADMIN' : 'USER',
-        twoFactorEnabled: body.twoFactorEnabled || false,
-      },
-    });
+    if (typeof body.password !== 'string' || body.password.length < 8) return jsonError('Password must be at least 8 characters');
+    if (body.twoFactorEnabled) return jsonError('Enroll a TOTP secret before enabling 2FA');
+    const user = await createAppUser({ email: body.email, password: body.password, name: body.name, role: body.role === 'ADMIN' ? 'ADMIN' : 'USER' });
 
     await logAudit('CREATE', 'User', user.id, { email: user.email, role: user.role }, session, ip);
     return NextResponse.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role } }, { status: 201 });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin, handleError, jsonError, getClientIp } from '@/lib/admin-auth';
 import { AuditAction } from '@prisma/client';
+import { createAppUser } from '@/lib/supabase/provision';
 
 async function logAudit(action: AuditAction, entity: string, entityId: string | null, details: unknown, session: any, ip: string) {
   try {
@@ -64,20 +65,11 @@ export async function POST(request: NextRequest) {
     const existing = await db.user.findUnique({ where: { email: body.email } });
     if (existing) return jsonError('Email already exists', 409);
 
-    const bcrypt = await import('bcryptjs');
-    const passwordHash = await bcrypt.hash(body.password || 'Cooperia@2025!', 12);
-
-    const user = await db.user.create({
-      data: {
-        email: body.email,
-        name: body.name || null,
-        passwordHash,
-        role: body.role || 'USER',
-      },
-    });
+    if (typeof body.password !== 'string' || body.password.length < 8) return jsonError('Password must be at least 8 characters');
+    const user = await createAppUser({ email: body.email, name: body.name, password: body.password, role: body.role === 'ADMIN' ? 'ADMIN' : 'USER' });
 
     await logAudit('CREATE', 'Customer', user.id, { email: user.email, role: user.role }, session, ip);
-    return NextResponse.json({ customer: user }, { status: 201 });
+    return NextResponse.json({ customer: { id: user.id, email: user.email, name: user.name, role: user.role } }, { status: 201 });
   } catch (error) {
     return handleError(error, 'Customer Create');
   }

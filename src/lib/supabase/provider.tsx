@@ -13,7 +13,7 @@ export type AppUser = {
 };
 
 type Ctx = {
-  client: SupabaseClient;
+  client: SupabaseClient | null;
   user: AppUser | null;
   loading: boolean;
   signOut: () => Promise<void>;
@@ -23,7 +23,7 @@ type Ctx = {
 const SupabaseAuthContext = createContext<Ctx | null>(null);
 
 export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
-  const [client] = useState(() => createSupabaseBrowserClient());
+  const [client] = useState(() => { try { return createSupabaseBrowserClient(); } catch { return null; } });
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -46,21 +46,21 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     };
     sync();
 
-    const { data: sub } = client.auth.onAuthStateChange(() => {
+    const { data: sub } = client?.auth.onAuthStateChange(() => {
       // Debounce-ish: sync after the event settles.
       setTimeout(() => {
         if (active) void refresh();
       }, 0);
-    });
+    }) ?? { data: null };
 
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      sub?.subscription.unsubscribe();
     };
   }, [client, refresh]);
 
   const signOut = useCallback(async () => {
-    await client.auth.signOut();
+    await client?.auth.signOut();
     setUser(null);
   }, [client]);
 
