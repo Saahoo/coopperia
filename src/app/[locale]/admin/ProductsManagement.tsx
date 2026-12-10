@@ -38,6 +38,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { prepareImageFile } from '@/lib/upload-image';
 
 interface Product {
   id: string;
@@ -137,12 +138,19 @@ export function ProductsManagement() {
     const uploaded: string[] = [];
     try {
       for (const file of arr) {
+        let uploadFile = file;
+        try {
+          uploadFile = await prepareImageFile(file);
+        } catch (e: any) {
+          throw new Error(e.message || 'Could not prepare this image.');
+        }
+
         const fd = new FormData();
-        fd.append('file', file);
+        fd.append('file', uploadFile);
         const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'Upload failed');
+          throw new Error(err.details || err.error || 'Upload failed');
         }
         const data = await res.json();
         uploaded.push(data.url);
