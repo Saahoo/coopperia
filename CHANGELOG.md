@@ -1,5 +1,9 @@
 # Changelog — coopperia.art
 
+## Unreleased
+- Next.js upgraded to 16.5.1. Build uses `--experimental-build-mode=compile` to work around the Next 16 `/_global-error` prerender bug (`TypeError: Cannot read properties of null (reading 'useContext')`, reproducible with a bare root layout). A post-build step copies static/public assets into the standalone output; `next start` serves the build.
+- Added `src/app/global-error.tsx` and wrapped the auth/toast providers in `ThemeProvider` in the root layout.
+
 ## 2026-12-05 — Auth fixes (Issues 1–3) + Product Detail fix
 
 ### Issue 1 — Signup no longer logs the user in; email verification added
