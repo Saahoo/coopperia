@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { t as getT } from '@/i18n';
 import { useStore } from '@/lib/store';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { Button } from '@/components/ui/button';
 import {
   LayoutDashboard,
@@ -122,6 +123,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     );
   };
 
+  const { signOut } = useSupabaseAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    window.location.href = `/${locale}/login`;
+  };
+
   return (
     <div className="flex min-h-screen bg-muted/30">
       {/* Desktop Sidebar */}
@@ -161,7 +169,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           <Button
             variant="outline"
             className="w-full"
-            onClick={() => { window.location.href = '/api/auth/signout'; }}
+            onClick={handleLogout}
           >
             <LogOut className="mr-2 h-4 w-4" />
             {getT(locale, 'nav.logout')}
@@ -214,7 +222,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <Button
               variant="outline"
               className="w-full mt-2"
-              onClick={() => { window.location.href = '/api/auth/signout'; setMobileOpen(false); }}
+              onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
               {getT(locale, 'nav.logout')}
