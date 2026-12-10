@@ -73,6 +73,14 @@ export function Header() {
     pathname === homePath ||
     pathname === `${homePath}/`;
 
+  // Keep the store locale in sync with the URL (e.g. direct /tr visits).
+  useEffect(() => {
+    const match = window.location.pathname.match(/^\/(en|tr)(?=\/|$)/);
+    if (match && match[1] !== locale) {
+      setLocale(match[1] as typeof locale);
+    }
+  }, [pathname, locale, setLocale]);
+
   // After navigating to the home page (from a sub-page via the header nav),
   // scroll to the pending section and keep re-aiming until it is stably
   // positioned just below the sticky header. Layout above the target shifts
@@ -150,6 +158,19 @@ export function Header() {
 
   const loginHref = `/${locale}/account/login`;
   const registerHref = `/${locale}/account/register`;
+
+  const changeLocale = (next: 'en' | 'tr') => {
+    if (next === locale) return;
+    setLocale(next);
+    // Keep the user on the same page, just in the other language.
+    const path = pathname.replace(/^\/(en|tr)(?=\/|$)/, '') || '';
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const target = `/${next}${path}${search}`;
+    if (window.location.pathname !== `/${next}${path}`) {
+      router.push(target);
+      router.refresh();
+    }
+  };
 
   const accountPath = (path: string) => `/${locale}/account` + (path ? `/${path}` : '');
 
@@ -283,7 +304,7 @@ export function Header() {
           {/* Language switcher */}
           <div className="flex items-center gap-0.5 rounded-full border border-border bg-secondary p-0.5">
             <button
-              onClick={() => setLocale('en')}
+              onClick={() => changeLocale('en')}
               className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all min-h-[36px] ${
                 locale === 'en'
                   ? 'bg-primary text-primary-foreground shadow-sm'
@@ -295,7 +316,7 @@ export function Header() {
               <span>EN</span>
             </button>
             <button
-              onClick={() => setLocale('tr')}
+              onClick={() => changeLocale('tr')}
               className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all min-h-[36px] ${
                 locale === 'tr'
                   ? 'bg-primary text-primary-foreground shadow-sm'

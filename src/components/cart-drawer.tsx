@@ -1,6 +1,7 @@
 'use client';
 
 import { useStore } from '@/lib/store';
+import { formatPrice } from '@/lib/format';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -97,7 +98,7 @@ export function CartDrawer() {
                 <p className="mb-2 text-xs font-medium text-muted-foreground">
                   {freeShippingEarned
                     ? getT(locale, 'cart.promoApplied')
-                    : `$${remainingForFreeShipping.toFixed(2)} ${
+                    : `${formatPrice(remainingForFreeShipping, locale)} ${
                         locale === 'tr'
                           ? 'kalıyor'
                           : 'away from free shipping'
@@ -126,7 +127,7 @@ export function CartDrawer() {
                           {getProductName(item.product, locale)}
                         </h4>
                         <p className="mt-0.5 text-sm font-bold text-primary">
-                          ${item.product.price}
+                          {formatPrice(item.product.price, locale)}
                         </p>
                       </div>
                       <div className="flex items-center justify-between">
@@ -183,7 +184,7 @@ export function CartDrawer() {
                   <span className="text-muted-foreground">
                     {getT(locale, 'cart.subtotal')}
                   </span>
-                  <span className="font-medium">${subtotal.toFixed(2)}</span>
+                  <span className="font-medium">{formatPrice(subtotal, locale)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">
@@ -199,7 +200,7 @@ export function CartDrawer() {
                 <div className="flex justify-between text-base">
                   <span className="font-semibold">{getT(locale, 'cart.total')}</span>
                   <span className="font-bold">
-                    ${subtotal.toFixed(2)}
+                    {formatPrice(subtotal, locale)}
                   </span>
                 </div>
               </div>

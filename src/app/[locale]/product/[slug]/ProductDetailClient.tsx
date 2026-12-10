@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
+import { formatPrice, getCategoryName } from '@/lib/format';
 import { t as getT } from '@/i18n';
 import type { Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
@@ -177,19 +178,19 @@ export function ProductDetailClient({
         {/* Product info */}
         <div className="flex flex-col">
           <Badge variant="secondary" className="w-fit">
-            {product.category.name}
+            {getCategoryName(product.category, locale)}
           </Badge>
           <h1 className="mt-3 font-playfair text-3xl font-bold leading-tight sm:text-4xl">
             {product.name}
           </h1>
           <div className="mt-3 flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-bold text-primary">
-              ${product.price.toFixed(2)}
+              {formatPrice(product.price, locale)}
             </span>
             {hasDiscount && (
               <>
                 <span className="text-lg text-muted-foreground line-through">
-                  ${product.originalPrice!.toFixed(2)}
+                  {formatPrice(product.originalPrice!, locale)}
                 </span>
                 <Badge variant="destructive">-{discountPercent}%</Badge>
               </>
@@ -373,7 +374,7 @@ export function ProductDetailClient({
                       {rp.name}
                     </h3>
                     <p className="mt-1 text-sm font-bold text-primary">
-                      ${rp.price.toFixed(2)}
+                      {formatPrice(rp.price, locale)}
                     </p>
                   </div>
                 </Link>

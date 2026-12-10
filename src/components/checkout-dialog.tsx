@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { useStore } from '@/lib/store';
+import { formatPrice } from '@/lib/format';
 import { t as getT } from '@/i18n';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
@@ -158,7 +159,7 @@ export function CheckoutDialog() {
                 </p>
               </div>
               <span className="text-sm font-semibold flex-shrink-0">
-                ${(item.product.price * item.quantity).toFixed(2)}
+                {formatPrice(item.product.price * item.quantity, locale)}
               </span>
             </div>
           ))}
@@ -170,7 +171,7 @@ export function CheckoutDialog() {
           <span className="text-muted-foreground">
             {getT(locale, 'cart.subtotal')}
           </span>
-          <span className="font-medium">${subtotal.toFixed(2)}</span>
+          <span className="font-medium">{formatPrice(subtotal, locale)}</span>
         </div>
         {hasDiscount && (
           <div className="flex justify-between text-green-600">
@@ -178,7 +179,7 @@ export function CheckoutDialog() {
               <Tag className="h-3 w-3" />
               {getT(locale, 'checkout.discountLabel')}
             </span>
-            <span>-${discountAmount.toFixed(2)}</span>
+            <span>-{formatPrice(discountAmount, locale)}</span>
           </div>
         )}
         <div className="flex justify-between">
@@ -186,13 +187,17 @@ export function CheckoutDialog() {
             {getT(locale, 'cart.shipping')}
           </span>
           <span className="text-sm font-medium">
-            {SHIPPING_COST === 0 ? 'Free' : `$${Number(SHIPPING_COST).toFixed(2)}`}
+            {SHIPPING_COST === 0
+              ? locale === 'tr'
+                ? 'Ücretsiz'
+                : 'Free'
+              : formatPrice(SHIPPING_COST, locale)}
           </span>
         </div>
         <Separator />
         <div className="flex justify-between text-base">
           <span className="font-semibold">{getT(locale, 'cart.total')}</span>
-          <span className="font-bold">${total.toFixed(2)}</span>
+          <span className="font-bold">{formatPrice(total, locale)}</span>
         </div>
       </div>
       {hasDiscount && (

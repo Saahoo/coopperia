@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useStore } from '@/lib/store';
+import { formatPrice } from '@/lib/format';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -83,11 +84,11 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             <div className="mt-3 flex items-center justify-between pr-12">
               <div className="flex items-baseline gap-2">
                 <span className="text-lg font-bold text-primary">
-                  ${product.price.toFixed(2)}
+                  {formatPrice(product.price, locale)}
                 </span>
                 {hasDiscount && (
                   <span className="text-sm text-muted-foreground line-through">
-                    ${product.originalPrice!.toFixed(2)}
+                    {formatPrice(product.originalPrice!, locale)}
                   </span>
                 )}
               </div>
