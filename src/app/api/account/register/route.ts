@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { checkRateLimit, recordSend } from '@/lib/rate-limit';
@@ -73,22 +74,37 @@ export async function POST(request: NextRequest) {
 
     if (data.user) {
       const row = await db.user.findUnique({ where: { email } });
+      const verified = new Date();
+      const password = body.password || '';
+      const saltRounds = 12;
+      const passwordHash = await bcrypt.hash(password, saltRounds);
       if (data.session) {
         // Auto-confirmed (email confirmation off): mark verified + log the user in.
-        const verified = new Date();
+        // Also hash the password so Credentials login works.
         if (row) {
-          await db.user.update({ where: { id: row.id }, data: { supabaseId: data.user.id, name: body.name, emailVerified: verified } });
+          await db.user.update({
+            where: { id: row.id },
+            data: { supabaseId: data.user.id, name: body.name, emailVerified: verified, passwordHash },
+          });
         } else {
-          await db.user.create({ data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: verified } });
+          await db.user.create({
+            data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: verified, passwordHash },
+          });
         }
         await supabase.auth.setSession(data.session);
         return NextResponse.json({ user: { email, name: body.name }, message: 'registered' }, { status: 201 });
       }
       // Confirmation required (email confirmation on): user verifies first.
+      // Store password hash so the user can log in after verification.
       if (row) {
-        await db.user.update({ where: { id: row.id }, data: { supabaseId: data.user.id, name: body.name, emailVerified: row.emailVerified } });
+        await db.user.update({
+          where: { id: row.id },
+          data: { supabaseId: data.user.id, name: body.name, emailVerified: row.emailVerified, passwordHash },
+        });
       } else {
-        await db.user.create({ data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: null } });
+        await db.user.create({
+          data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: null, passwordHash },
+        });
       }
       return NextResponse.json({ user: { email, name: body.name }, message: 'verification_sent' }, { status: 201 });
     }
