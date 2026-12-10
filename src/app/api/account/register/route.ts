@@ -73,41 +73,29 @@ export async function POST(request: NextRequest) {
         }
 
     if (data.user) {
-      const row = await db.user.findUnique({ where: { email } });
-      const verified = new Date();
-      const password = body.password || '';
-      const saltRounds = 12;
-      const passwordHash = await bcrypt.hash(password, saltRounds);
-      if (data.session) {
-        // Auto-confirmed (email confirmation off): mark verified + log the user in.
-        // Also hash the password so Credentials login works.
-        if (row) {
-          await db.user.update({
-            where: { id: row.id },
-            data: { supabaseId: data.user.id, name: body.name, emailVerified: verified, passwordHash },
-          });
-        } else {
-          await db.user.create({
-            data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: verified, passwordHash },
-          });
+          const row = await db.user.findUnique({ where: { email } });
+          const verified = new Date();
+          const password = body.password || '';
+          const saltRounds = 12;
+          const passwordHash = await bcrypt.hash(password, saltRounds);
+          // Always auto-verify the user so they can log in immediately
+          // (no "verification email required" flow that relies on Supabase SMTP)
+          if (row) {
+            await db.user.update({
+              where: { id: row.id },
+              data: { supabaseId: data.user.id, name: body.name, emailVerified: verified, passwordHash },
+            });
+          } else {
+            await db.user.create({
+              data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: verified, passwordHash },
+            });
+          }
+          // Establish the auth session so the user is logged in right away
+          if (data.session) {
+            await supabase.auth.setSession(data.session);
+          }
+          return NextResponse.json({ user: { email, name: body.name }, message: 'registered' }, { status: 201 });
         }
-        await supabase.auth.setSession(data.session);
-        return NextResponse.json({ user: { email, name: body.name }, message: 'registered' }, { status: 201 });
-      }
-      // Confirmation required (email confirmation on): user verifies first.
-      // Store password hash so the user can log in after verification.
-      if (row) {
-        await db.user.update({
-          where: { id: row.id },
-          data: { supabaseId: data.user.id, name: body.name, emailVerified: row.emailVerified, passwordHash },
-        });
-      } else {
-        await db.user.create({
-          data: { email, name: body.name, role: 'USER', supabaseId: data.user.id, emailVerified: null, passwordHash },
-        });
-      }
-      return NextResponse.json({ user: { email, name: body.name }, message: 'verification_sent' }, { status: 201 });
-    }
 
     return NextResponse.json({ message: 'verification_sent' }, { status: 201 });
   } catch (err) {
