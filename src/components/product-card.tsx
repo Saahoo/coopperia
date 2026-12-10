@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -9,27 +11,22 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import type { Product } from '@/lib/store';
 
-const categoryTextColors: Record<string, string> = {
-  showpieces: 'text-white',
-  dinnerware: 'text-[#3d2010]',
-  'serving-ware': 'text-white',
-  'limited-editions': 'text-white',
-};
-
 interface ProductCardProps {
   product: Product;
   index?: number;
 }
 
 export function ProductCard({ product, index = 0 }: ProductCardProps) {
-  const { locale, addToCart, setSelectedProduct } = useStore();
+  const pathname = usePathname();
+  const locale = pathname.startsWith('/tr/') ? 'tr' : 'en';
+  const { addToCart } = useStore();
 
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const discountPercent = hasDiscount
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
 
-  const productName = product.nameEn && product.nameTr 
+  const productName = product.nameEn && product.nameTr
     ? product[locale === 'tr' ? 'nameTr' : 'nameEn'] || product.name
     : product.name;
 
@@ -47,66 +44,71 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
-      className="group cursor-pointer"
-      onClick={() => setSelectedProduct(product)}
+      className="group relative"
     >
-      <div className="overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 hover:shadow-lg">
-        {/* Image area with category color */}
-        <div className="relative aspect-square overflow-hidden">
-          <img
-            src={productImage}
-            alt={productName}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          {/* Sale badge */}
-          {hasDiscount && (
-            <Badge className="absolute top-2 left-2 bg-red-600 text-white">
-              -{discountPercent}%
-            </Badge>
-          )}
-          {/* Out of stock overlay */}
-          {!isInStock && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-              <span className="rounded-md bg-white/90 px-3 py-1.5 text-sm font-semibold text-foreground">
-                {getT(locale, 'products.outOfStock')}
-              </span>
-            </div>
-          )}
-        </div>
-        <div className="p-4">
-          <h3 className="font-playfair text-lg font-semibold leading-tight line-clamp-1">
-            {productName}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-            {productShortDesc}
-          </p>
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold text-primary">
-                ${product.price.toFixed(2)}
-              </span>
-              {hasDiscount && (
-                <span className="text-sm text-muted-foreground line-through">
-                  ${product.originalPrice!.toFixed(2)}
+      <Link
+        href={`/${locale}/product/${product.slug}`}
+        className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        <div className="overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 group-hover:shadow-lg">
+          {/* Image area with category color */}
+          <div className="relative aspect-square overflow-hidden">
+            <img
+              src={productImage}
+              alt={productName}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            {/* Sale badge */}
+            {hasDiscount && (
+              <Badge className="absolute top-2 left-2 bg-red-600 text-white">
+                -{discountPercent}%
+              </Badge>
+            )}
+            {/* Out of stock overlay */}
+            {!isInStock && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                <span className="rounded-md bg-white/90 px-3 py-1.5 text-sm font-semibold text-foreground">
+                  {getT(locale, 'products.outOfStock')}
                 </span>
-              )}
+              </div>
+            )}
+          </div>
+          <div className="p-4">
+            <h3 className="font-playfair text-lg font-semibold leading-tight line-clamp-1">
+              {productName}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+              {productShortDesc}
+            </p>
+            <div className="mt-3 flex items-center justify-between pr-12">
+              <div className="flex items-baseline gap-2">
+                <span className="text-lg font-bold text-primary">
+                  ${product.price.toFixed(2)}
+                </span>
+                {hasDiscount && (
+                  <span className="text-sm text-muted-foreground line-through">
+                    ${product.originalPrice!.toFixed(2)}
+                  </span>
+                )}
+              </div>
             </div>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={(e) => {
-                e.stopPropagation();
-                addToCart(product);
-                toast.success(getT(locale, 'toast.addedToCart'));
-              }}
-              aria-label="Add to cart"
-            >
-              <ShoppingCart className="h-4 w-4" />
-            </Button>
           </div>
         </div>
-      </div>
+      </Link>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="absolute bottom-3 right-3 z-10 h-8 w-8 bg-background/90 backdrop-blur"
+        onClick={(e) => {
+          e.stopPropagation();
+          addToCart(product);
+          toast.success(getT(locale, 'toast.addedToCart'));
+        }}
+        aria-label="Add to cart"
+      >
+        <ShoppingCart className="h-4 w-4" />
+      </Button>
     </motion.div>
   );
 }

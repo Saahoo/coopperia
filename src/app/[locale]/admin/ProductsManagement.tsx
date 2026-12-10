@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -49,6 +50,10 @@ interface Product {
   isFeatured: boolean;
   category: { id: string; name: string; slug: string };
   images: string[];
+  shortDesc: string;
+  description: string;
+  materials: string | null;
+  careInstructions: string | null;
 }
 
 interface Category {
@@ -212,10 +217,10 @@ export function ProductsManagement() {
       categoryId: product.category.id,
       isActive: product.isActive,
       isFeatured: product.isFeatured,
-      shortDesc: '',
-      description: '',
-      materials: '',
-      careInstructions: '',
+      shortDesc: product.shortDesc || '',
+      description: product.description || '',
+      materials: product.materials || '',
+      careInstructions: product.careInstructions || '',
       images: product.images,
     });
     setIsDialogOpen(true);
@@ -529,6 +534,57 @@ export function ProductsManagement() {
                   onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                   className="min-h-[44px]"
                 />
+              </div>
+            </div>
+
+            {/* Product details */}
+            <div className="space-y-4 rounded-lg border border-border p-4">
+              <h3 className="text-sm font-semibold">Product Details</h3>
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Short Description
+                </label>
+                <Textarea
+                  rows={2}
+                  value={formData.shortDesc}
+                  onChange={(e) => setFormData({ ...formData, shortDesc: e.target.value })}
+                  className="resize-y"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Description
+                </label>
+                <Textarea
+                  rows={5}
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="resize-y"
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium mb-1">
+                    Materials
+                  </label>
+                  <Textarea
+                    rows={3}
+                    value={formData.materials}
+                    onChange={(e) => setFormData({ ...formData, materials: e.target.value })}
+                    className="resize-y"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">
+                    Care Instructions
+                  </label>
+                  <Textarea
+                    rows={3}
+                    value={formData.careInstructions}
+                    onChange={(e) => setFormData({ ...formData, careInstructions: e.target.value })}
+                    className="resize-y"
+                  />
+                </div>
               </div>
             </div>
 

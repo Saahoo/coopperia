@@ -58,7 +58,13 @@
     "quantity": "Miktar",
     "shareProduct": "Paylaş",
     "copyLink": "Bağlantıyı Kopyala",
-    "linkCopied": "Bağlantı panoya kopyalandı!"
+    "linkCopied": "Bağlantı panoya kopyalandı!",
+    "shop": "Mağaza",
+    "details": "Ürün detayları",
+    "inStock": "Stokta var",
+    "trustHandcrafted": "İstanbul'da el yapımı",
+    "secureCheckout": "Güvenli ödeme",
+    "easyReturns": "Kolay iade"
   },
   "cart": {
     "title": "Alışveriş Sepeti",
@@ -260,8 +266,8 @@
     "productName": "Ürün Adı",
     "productSlug": "Slug",
     "productCategory": "Kategori",
-        "productCategoryRequired": "Lütfen bir kategori seçin",
-        "productPrice": "Fiyat",
+    "productCategoryRequired": "Lütfen bir kategori seçin",
+    "productPrice": "Fiyat",
     "productOriginalPrice": "Orijinal Fiyat",
     "productDescription": "Açıklama",
     "productShortDesc": "Kısa Açıklama",
@@ -269,11 +275,11 @@
     "productDimensions": "Boyutlar",
     "productCare": "Bakım Talimatları",
     "productImages": "Resimler",
-        "noImages": "Henüz resim yok",
-        "addImages": "Resim ekle",
-        "uploading": "Yükleniyor...",
-        "productImageRequired": "Lütfen en az bir resim ekleyin",
-        "productInStock": "Stokta Var",
+    "noImages": "Henüz resim yok",
+    "addImages": "Resim ekle",
+    "uploading": "Yükleniyor...",
+    "productImageRequired": "Lütfen en az bir resim ekleyin",
+    "productInStock": "Stokta Var",
     "productFeatured": "Öne Çıkan",
     "saveProduct": "Ürünü Kaydet",
     "cancel": "İptal",
@@ -847,7 +853,8 @@
     "yes": "Evet",
     "no": "Hayır",
     "optional": "İsteğe Bağlı",
-    "required": "Zorunlu"
+    "required": "Zorunlu",
+    "home": "Ana Sayfa"
   },
   "shippingReturns": {
     "title": "Kargo & İade",

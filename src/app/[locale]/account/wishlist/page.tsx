@@ -94,7 +94,7 @@ export default function WishlistPage() {
             if (!p) return null;
             return (
               <div key={item.id} className="group rounded-xl border bg-card overflow-hidden">
-                <Link href={`/product/${p.slug}`} className="block">
+                <Link href={`/${locale}/product/${p.slug}`} className="block">
                   {p.images?.[0] ? (
                     <Image src={p.images[0]} alt={p.name} width={400} height={300} className="h-44 w-full object-cover" />
                   ) : (
@@ -103,7 +103,7 @@ export default function WishlistPage() {
                 </Link>
                 <div className="p-3">
                   {!p.isActive && <Badge variant="destructive" className="mb-1">Unavailable</Badge>}
-                  <Link href={`/product/${p.slug}`} className="text-sm font-medium hover:underline line-clamp-2">{p.name}</Link>
+                  <Link href={`/${locale}/product/${p.slug}`} className="text-sm font-medium hover:underline line-clamp-2">{p.name}</Link>
                   <p className="mt-1 text-sm font-semibold">{p.price}</p>
                   <div className="mt-3 flex gap-2">
                     <Button size="sm" className="flex-1" onClick={() => addToCart(p.id)} disabled={!p.isActive}>

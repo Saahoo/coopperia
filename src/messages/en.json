@@ -58,7 +58,13 @@
     "quantity": "Quantity",
     "shareProduct": "Share",
     "copyLink": "Copy Link",
-    "linkCopied": "Link copied to clipboard!"
+    "linkCopied": "Link copied to clipboard!",
+    "shop": "Shop",
+    "details": "Product details",
+    "inStock": "In stock",
+    "trustHandcrafted": "Handcrafted in Istanbul",
+    "secureCheckout": "Secure checkout",
+    "easyReturns": "Easy returns"
   },
   "cart": {
     "title": "Shopping Cart",
@@ -262,8 +268,8 @@
     "productName": "Product Name",
     "productSlug": "Slug",
     "productCategory": "Category",
-        "productCategoryRequired": "Please select a category",
-        "productPrice": "Price",
+    "productCategoryRequired": "Please select a category",
+    "productPrice": "Price",
     "productOriginalPrice": "Original Price",
     "productDescription": "Description",
     "productShortDesc": "Short Description",
@@ -271,11 +277,11 @@
     "productDimensions": "Dimensions",
     "productCare": "Care Instructions",
     "productImages": "Images",
-        "noImages": "No images yet",
-        "addImages": "Add images",
-        "uploading": "Uploading...",
-        "productImageRequired": "Please add at least one image",
-        "productInStock": "In Stock",
+    "noImages": "No images yet",
+    "addImages": "Add images",
+    "uploading": "Uploading...",
+    "productImageRequired": "Please add at least one image",
+    "productInStock": "In Stock",
     "productFeatured": "Featured",
     "saveProduct": "Save Product",
     "cancel": "Cancel",
@@ -849,7 +855,8 @@
     "yes": "Yes",
     "no": "No",
     "optional": "Optional",
-    "required": "Required"
+    "required": "Required",
+    "home": "Home"
   },
   "shippingReturns": {
     "title": "Shipping & Returns",
