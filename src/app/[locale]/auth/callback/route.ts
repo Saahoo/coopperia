@@ -11,7 +11,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 function safeNext(next: string | null, locale: string) {
   if (!next) return `/${locale}/account`;
   // Only allow relative, single-slash paths (prevent open redirect).
-  if (!next.startsWith('/') || next.startsWith('//')) return `/${locale}/account`;
+  if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return `/${locale}/account`;
   return next;
 }
 
@@ -48,16 +48,25 @@ export async function GET(request: NextRequest) {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (user) {
-        const row =
-          (await db.user.findUnique({ where: { supabaseId: user.id } })) ??
-          (await db.user.findUnique({ where: { email: user.email } }));
-        if (row && !row.emailVerified) {
-          await db.user.update({ where: { id: row.id }, data: { emailVerified: new Date() } });
+      if (!user) throw new Error('Missing authenticated user');
+      {
+        if (!user.email || !user.email_confirmed_at) throw new Error('Email is not verified');
+        const email = user.email.toLowerCase();
+        const linked = await db.user.findUnique({ where: { supabaseId: user.id } });
+        const existing = await db.user.findUnique({ where: { email } });
+        if (existing?.supabaseId && existing.supabaseId !== user.id) throw new Error('Account link conflict');
+        if (linked) {
+          if (existing && existing.id !== linked.id) throw new Error('Account link conflict');
+          await db.user.update({ where: { id: linked.id }, data: { email, emailVerified: new Date() } });
+        } else if (existing) {
+          await db.user.update({ where: { id: existing.id, AND: [{ supabaseId: null }] }, data: { supabaseId: user.id, emailVerified: new Date() } });
+        } else {
+          await db.user.create({ data: { email, name: user.user_metadata?.name || null, role: 'USER', supabaseId: user.id, emailVerified: new Date() } });
         }
       }
-    } catch (e) {
-      console.error('[auth/callback] mark verified failed', e);
+    } catch {
+      await supabase.auth.signOut();
+      return NextResponse.redirect(`${origin}/${locale}/verify-email?error=invalid`);
     }
     return NextResponse.redirect(`${origin}${safeNext(next, locale)}`);
   }

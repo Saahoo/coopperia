@@ -35,7 +35,10 @@ export async function PATCH(request: NextRequest) {
     if (body.email !== undefined && body.email !== session!.user.email) {
       const exists = await db.user.findUnique({ where: { email: body.email } });
       if (exists) return NextResponse.json({ error: 'Email already in use' }, { status: 409 });
-      data.email = body.email;
+      const supabase = await createSupabaseServerClient();
+      const { error } = await supabase.auth.updateUser({ email: body.email });
+      if (error) return NextResponse.json({ error: 'Unable to request email change' }, { status: 400 });
+      // Keep the app email until Supabase confirms ownership of the new address.
     }
     if (body.image !== undefined) data.image = body.image;
 

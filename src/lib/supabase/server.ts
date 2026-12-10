@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { publicSupabaseConfig } from './config';
 
 /**
  * Supabase client for Server Components / Route Handlers / Server Actions.
@@ -7,8 +8,7 @@ import { cookies } from 'next/headers';
  * Components (can't set cookies) — token refresh is handled in middleware.
  */
 export async function createSupabaseServerClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const { url, key } = publicSupabaseConfig();
   const cookieStore = await cookies();
 
   return createServerClient(url, key, {

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
+import { publicSupabaseConfig } from './config';
 
 /**
  * Refreshes the Supabase session (rotates the access token) and returns a
@@ -8,9 +9,12 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // Keep public pages usable when authentication configuration is missing.
+  let config;
+  try { config = publicSupabaseConfig(); } catch { return response; }
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    config.url,
+    config.key,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),

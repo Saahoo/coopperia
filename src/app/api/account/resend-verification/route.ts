@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { checkRateLimit, recordSend } from '@/lib/rate-limit';
 
 /**
@@ -26,21 +26,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const supabase = await createSupabaseServerClient();
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
 
-    await supabase
-      .auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/auth/callback` } })
-      .catch(() => {});
+    const { error } = await supabase
+      .auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/auth/callback` } });
+    if (error) return NextResponse.json({ success: false, error: 'Unable to send confirmation email' }, { status: error.status === 429 ? 429 : 503 });
 
     recordSend(rlKey);
     // Generic success (no account enumeration).
     return NextResponse.json({ success: true, retryAfterMs: 60_000 });
-  } catch (err) {
-    console.error('[resend-verification]', err);
+  } catch {
     return NextResponse.json({ success: false, error: 'server' }, { status: 500 });
   }
 }

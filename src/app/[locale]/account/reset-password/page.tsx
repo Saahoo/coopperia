@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, Suspense } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
+import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,9 +14,17 @@ import { Loader2, KeyRound, AlertCircle } from 'lucide-react';
 function ResetPasswordForm() {
   const { locale } = useStore();
   const router = useRouter();
-  const params = useSearchParams();
-  const token = params.get('token') || '';
-  const email = params.get('email') || '';
+  const { client } = useSupabaseAuth();
+  const [hasSession, setHasSession] = useState(false);
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(async () => {
+      const result = await client?.auth.getUser();
+      if (active) { setHasSession(!!result?.data.user); setChecking(false); }
+    }).catch(() => { if (active) setChecking(false); });
+    return () => { active = false; };
+  }, [client]);
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -39,7 +48,7 @@ function ResetPasswordForm() {
       const res = await fetch('/api/account/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, email, password }),
+        body: JSON.stringify({ password }),
       });
       const data = await res.json();
       if (!res.ok) setError(data.error || 'Reset failed');
@@ -64,7 +73,7 @@ function ResetPasswordForm() {
         <CardDescription>{getT(locale, 'auth.resetPasswordDesc')}</CardDescription>
       </CardHeader>
       <CardContent>
-        {!token ? (
+        {checking ? <Loader2 className="animate-spin" /> : !hasSession ? (
           <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {getT(locale, 'auth.invalidToken')}

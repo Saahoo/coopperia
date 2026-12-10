@@ -1,3 +1,4 @@
+import { createAppUser } from '../src/lib/supabase/provision';
 import { PrismaClient, Role, OrderStatus, PaymentStatus, Prisma } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -336,22 +337,15 @@ async function main() {
 
   // Create admin user. The password is NEVER hardcoded — supply it via the
   // ADMIN_PASSWORD environment variable; skip creation if it isn't set.
-  const bcrypt = await import('bcryptjs');
   const adminPassword = process.env.ADMIN_PASSWORD;
 
   if (adminPassword) {
-    const passwordHash = await bcrypt.hash(adminPassword, 12);
-    await prisma.user.upsert({
-      where: { email: 'admin@coopperia.art' },
-      update: {},
-      create: {
-        email: 'admin@coopperia.art',
-        name: 'Admin User',
-        passwordHash,
-        role: Role.ADMIN,
-        emailVerified: new Date(),
-      },
-    });
+    const existingAdmin = await prisma.user.findUnique({ where: { email: 'admin@coopperia.art' } });
+    if (!existingAdmin) {
+      await createAppUser({ email: 'admin@coopperia.art', name: 'Admin User', password: adminPassword, role: Role.ADMIN });
+    }
+    // Existing unlinked accounts migrate on sign-in only after their current
+    // password is verified. Seeding must never reset an existing identity.
     console.log('✅ Admin user ensured');
   } else {
     console.warn('⚠️  ADMIN_PASSWORD not set — skipping admin creation. Set ADMIN_PASSWORD to create/seed the admin account.');

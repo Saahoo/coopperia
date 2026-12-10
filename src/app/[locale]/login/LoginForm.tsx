@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { t as getT } from '@/i18n';
@@ -16,20 +16,17 @@ export function LoginForm() {
   const { locale } = useStore();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || `/${locale}/admin`;
+  const requestedCallback = searchParams.get('callbackUrl') || `/${locale}/admin`;
+
+  const callbackUrl = requestedCallback.startsWith('/') && !requestedCallback.startsWith('//') && !requestedCallback.includes('\\') ? requestedCallback : `/${locale}/`;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
+  const [step, setStep] = useState<'credentials' | '2fa'>(searchParams.get('mfa') === '1' ? '2fa' : 'credentials');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const { client } = useSupabaseAuth();
-
-  useEffect(() => {
-    // Check if 2FA is enabled for this user (via a lightweight probe)
-  }, []);
+  const { refresh } = useSupabaseAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,33 +35,21 @@ export function LoginForm() {
 
     try {
       if (step === 'credentials') {
-        const { error: authError } = await client.auth.signInWithPassword({ email, password });
-        if (authError) {
-          setError(getT(locale, 'admin.invalidCredentials'));
-          return;
-        }
-
-        // Check if 2FA is required
-        const checkRes = await fetch('/api/admin/2fa-check', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
+        const res = await fetch('/api/account/signin', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, admin: true }),
         });
-        const checkData = await checkRes.json();
-
-        if (checkData.required) {
-          setTwoFactorEnabled(true);
-          setStep('2fa');
-          return;
-        }
-
+        const data = await res.json();
+        if (!res.ok) { setError(data.error || getT(locale, 'admin.invalidCredentials')); return; }
+        if (data.requiresMfa) { setStep('2fa'); return; }
+        await refresh();
         router.push(callbackUrl);
         router.refresh();
       } else {
         const res = await fetch('/api/admin/2fa-verify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, code }),
+          body: JSON.stringify({ code }),
         });
         const data = await res.json();
 
@@ -73,6 +58,7 @@ export function LoginForm() {
           return;
         }
 
+        await refresh();
         router.push(callbackUrl);
         router.refresh();
       }
