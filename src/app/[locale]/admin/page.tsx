@@ -9,11 +9,17 @@ export const metadata: Metadata = {
   description: 'Super Admin dashboard for managing the store.',
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const session = await auth();
+  const user = session?.user;
 
-  if (!session || (session.user as any).role !== 'ADMIN') {
-    redirect('/login');
+  if (!user) {
+    redirect(`/${locale}/login?callbackUrl=${encodeURIComponent(`/${locale}/admin`)}`);
+  }
+
+  if ((user as any).role !== 'ADMIN') {
+    redirect(`/${locale}/account`);
   }
 
   return (

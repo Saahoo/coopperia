@@ -27,6 +27,26 @@ export function LoginForm() {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const { client } = useSupabaseAuth();
 
+  // /login is the admin entry point, but if a member lands here still send
+  // them to their own account instead of bouncing through /admin.
+  const goAfterLogin = async (fallback: string) => {
+    try {
+      const res = await fetch('/api/account/me', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.user?.role !== 'ADMIN') {
+          router.push(`/${locale}/account`);
+          router.refresh();
+          return;
+        }
+      }
+    } catch {
+      // Fall through to the intended destination.
+    }
+    router.push(fallback);
+    router.refresh();
+  };
+
   useEffect(() => {
     // Check if 2FA is enabled for this user (via a lightweight probe)
   }, []);
@@ -58,8 +78,7 @@ export function LoginForm() {
           return;
         }
 
-        router.push(callbackUrl);
-        router.refresh();
+        void goAfterLogin(callbackUrl);
       } else {
         const res = await fetch('/api/admin/2fa-verify', {
           method: 'POST',
@@ -73,8 +92,7 @@ export function LoginForm() {
           return;
         }
 
-        router.push(callbackUrl);
-        router.refresh();
+        void goAfterLogin(callbackUrl);
       }
     } catch {
       setError('An error occurred. Please try again.');

@@ -8,9 +8,15 @@ export const metadata: Metadata = {
   description: 'Super Admin sign in',
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const session = await auth();
-  if (session) redirect('/admin');
+
+  if (session) {
+    // Admins land on the dashboard; regular members are sent to their account.
+    // Keep the locale prefix so we never bounce through the unprefixed /login.
+    redirect((session.user as any).role === 'ADMIN' ? `/${locale}/admin` : `/${locale}/account`);
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
