@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { createSupabaseServerClient } from './server';
 import { db } from '@/lib/db';
 import { MFA_COOKIE, verifyMfaProof } from './mfa-proof';
+import { AuthConfigurationError } from './config';
 
 export type AppUser = {
   id: string;
@@ -14,7 +15,13 @@ export type AppUser = {
 /** Password-authenticated context. Only the MFA challenge endpoints may use this
  * directly; application authorization must use getCurrentUser/auth instead. */
 export async function getAuthContext() {
-  const supabase = await createSupabaseServerClient();
+  let supabase;
+  try { supabase = await createSupabaseServerClient(); } catch (error) {
+    // Missing configuration cannot authenticate anyone, but must not crash the
+    // public login page while it checks whether to redirect a signed-in user.
+    if (error instanceof AuthConfigurationError) return null;
+    throw error;
+  }
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user || !user.email_confirmed_at) return null;
   let row = await db.user.findUnique({ where: { supabaseId: user.id } });

@@ -227,3 +227,12 @@ test('the TOTP adapter matches the RFC 6238 SHA-1 vector at 59 seconds', () => {
   const authenticator = require('@otplib/preset-default').authenticator.clone({ epoch: 59000, digits: 8 });
   assert.equal(authenticator.generate('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'), '94287082');
 });
+test('unconfigured authentication fails closed without crashing signed-out pages', async () => {
+  const f = fixture();
+  const { AuthConfigurationError } = load('src/lib/supabase/config.ts');
+  const mocks = { ...f.mocks, './server': { createSupabaseServerClient: async () => { throw new AuthConfigurationError(); } }, './config': { AuthConfigurationError } };
+  const auth = load('src/lib/supabase/auth.ts', mocks);
+  assert.equal(await auth.getCurrentUser(), null); assert.equal(await auth.requireAdmin(), null);
+  mocks['./server'].createSupabaseServerClient = async () => { throw new Error('Unexpected infrastructure failure'); };
+  await assert.rejects(auth.getCurrentUser(), /Unexpected infrastructure failure/);
+});

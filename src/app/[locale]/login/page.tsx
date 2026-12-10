@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function LoginPage() {
   const session = await auth();
-  if (session) redirect('/admin');
+  if (session?.user.role === 'ADMIN') redirect('/admin');
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
