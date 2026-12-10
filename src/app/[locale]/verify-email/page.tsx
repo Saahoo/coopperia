@@ -1,71 +1,48 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { t as getT } from '@/i18n';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
-import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 
 function VerifyInner() {
   const { locale: storeLocale } = useStore();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const code = searchParams.get('code');
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') || 'signup';
+  const next = searchParams.get('next') || '';
+  const err = searchParams.get('error');
+  const locale = storeLocale === 'tr' ? 'tr' : 'en';
   const [state, setState] = useState<'loading' | 'success' | 'error'>('loading');
-  const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    let cancelled = false;
-    const client = createSupabaseBrowserClient();
-
-    async function run() {
-      try {
-        if (code) {
-          const { error: ex } = await client.auth.exchangeCodeForSession(code);
-          if (ex) throw ex;
-          // Mark the app user verified now that we have a session.
-          const res = await fetch('/api/account/confirm', { method: 'POST' });
-          const data = await res.json();
-          if (!data.success) throw new Error('confirm_failed');
-        } else if (tokenHash) {
-          const { error: vo } = await client.auth.verifyOtp({ type: type as any, token_hash: tokenHash });
-          if (vo) throw vo;
-          const res = await fetch('/api/account/confirm', { method: 'POST' });
-          const data = await res.json();
-          if (!data.success) throw new Error('confirm_failed');
-        } else {
-          // Opened directly / link already used — nothing to exchange.
-          if (!cancelled) {
-            setState('success');
-            setNotice(getT(storeLocale, 'auth.verificationSent'));
-          }
-          return;
-        }
-        if (!cancelled) {
-          setState('success');
-          setError('');
-        }
-      } catch {
-        if (!cancelled) {
-          setState('error');
-          setError(getT(storeLocale, 'auth.verificationInvalid'));
-        }
-      }
+    if (code || tokenHash) {
+      // Hand off to the server-side callback (bazaar-style): it exchanges the
+      // code/OTP, marks the app user verified and redirects into the app.
+      const params = new URLSearchParams();
+      if (code) params.set('code', code);
+      if (tokenHash) params.set('token_hash', tokenHash);
+      params.set('type', type);
+      if (next) params.set('next', next);
+      router.replace(`/${locale}/auth/callback?${params.toString()}`);
+      return;
     }
-
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [code, tokenHash, type, storeLocale]);
+    if (err) {
+      setState('error');
+      return;
+    }
+    // No params — fallback: check your inbox / request a new one.
+    setState('success');
+    setNotice(getT(locale, 'auth.verificationSent'));
+  }, [code, tokenHash, type, next, err, locale, router]);
 
   return (
     <Card className="w-full max-w-md">
@@ -81,24 +58,23 @@ function VerifyInner() {
         </div>
         <CardTitle className="font-playfair text-2xl">
           {state === 'loading'
-            ? getT(storeLocale, 'auth.verifying')
+            ? getT(locale, 'auth.verifying')
             : state === 'success'
-              ? getT(storeLocale, 'auth.emailVerified')
-              : getT(storeLocale, 'auth.verifyEmailTitle')}
+              ? getT(locale, 'auth.emailVerified')
+              : getT(locale, 'auth.verifyEmailTitle')}
         </CardTitle>
         <CardDescription>
           {state === 'loading'
             ? ''
             : state === 'success'
-              ? notice || getT(storeLocale, 'auth.emailVerifiedDesc')
-              : error}
+              ? notice || getT(locale, 'auth.emailVerifiedDesc')
+              : getT(locale, 'auth.verificationInvalid')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {notice && <div className="rounded-md bg-primary/10 p-3 text-center text-sm text-primary">{notice}</div>}
         <div className="text-center text-sm">
-          <Link href={`/${storeLocale}/account/login`} className="text-primary hover:underline">
-            {getT(storeLocale, 'auth.backToLogin')}
+          <Link href={`/${locale}/account/login`} className="text-primary hover:underline">
+            {getT(locale, 'auth.backToLogin')}
           </Link>
         </div>
       </CardContent>

@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       password: body.password,
       options: {
         data: { name: body.name },
-        emailRedirectTo: `${appUrl}/${locale}/verify-email`,
+        emailRedirectTo: `${appUrl}/${locale}/auth/callback`,
       },
     });
 
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
           // If there's a pending (unconfirmed) account, resend the confirmation.
           if (existing && !existing.emailVerified) {
             await supabase.auth
-              .resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/verify-email` } })
+              .resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/auth/callback` } })
               .catch(() => {});
             return NextResponse.json({ message: 'verification_sent' }, { status: 201 });
           }

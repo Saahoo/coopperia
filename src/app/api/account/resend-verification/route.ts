@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
 
     await supabase
-      .auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/verify-email` } })
+      .auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${appUrl}/${locale}/auth/callback` } })
       .catch(() => {});
 
     recordSend(rlKey);
