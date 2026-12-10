@@ -79,7 +79,10 @@ async function encode(
 export async function prepareImageFile(file: File): Promise<File> {
   const declaredType = normalizeType(file.type);
   const inferredType = guessMimeFromName(file.name);
-  const type = declaredType || inferredType;
+  const type =
+    declaredType && declaredType !== 'application/octet-stream'
+      ? declaredType
+      : inferredType || declaredType;
 
   if (!type.startsWith('image/')) {
     throw new Error('Only image files are allowed.');

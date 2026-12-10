@@ -44,7 +44,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
     const f = file as File;
-    const contentType = f.type || mimeFromName(f.name);
+    const declaredType = f.type || mimeFromName(f.name);
+    const contentType =
+      declaredType && declaredType !== 'application/octet-stream'
+        ? declaredType
+        : mimeFromName(f.name) || declaredType;
     if (!contentType.startsWith('image/')) {
       return NextResponse.json({ error: 'Only image files are allowed' }, { status: 400 });
     }
