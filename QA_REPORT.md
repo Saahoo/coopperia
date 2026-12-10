@@ -1,7 +1,7 @@
 # QA Report — coopperia.art Authentication Fixes & Product Detail Fix
 
 Date: 2026-12-05 · Stack: Next.js 16.4.6 (App Router), NextAuth (Auth.js) + Prisma/Neon, Resend.
-Environment: `http://localhost:3000` (production build, `next start`). Automated suite: `qa_auth_test.mjs` (14/14 pass).
+Environment: `http://localhost:3000` (production build, `next start`). Historical report from the NextAuth era; the automated suite was removed when auth migrated to Supabase.
 
 ---
 
@@ -72,7 +72,7 @@ Environment: `http://localhost:3000` (production build, `next start`). Automated
 - **Email delivery** requires `RESEND_API_KEY` + a verified sender domain (SPF/DKIM/DMARCC on `coopperia.art`). Not configured in this sandbox, so the test extracted the token from the DB to exercise the verify flow; the send path itself is implemented and returns a logged error if the key is missing. Configure the key + DNS records for real delivery.
 - **Rate-limit / login throttle store is in-memory** (per process). Fine for single-instance; move to Redis/DB for multi-instance deployments.
 - **Admin panel runtime** (the "Pending verification" badge + Resend/Activate) is verified by build + code + the API exposing `emailVerified`. Capturing a live admin session via a raw script hit Auth.js cookie/throttle quirks; the admin login works in a browser.
-- Test accounts created during QA were removed; `qa_auth_test.mjs` is the reproducible automated suite.
+- Test accounts created during QA were removed; no automated suite is kept.
 
 ## Acceptance criteria (summary)
 - Signup never logs in directly; verification email always sent (except social); unverified users cannot log in. ✅

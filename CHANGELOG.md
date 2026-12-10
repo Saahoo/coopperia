@@ -24,4 +24,4 @@
 - Added 18 `auth.*` keys to `en.json` and `tr.json` (verification sent, verified, invalid/expired, resend, please-verify-first, welcome-back, etc.).
 
 ### Verification
-- Automated suite `qa_auth_test.mjs`: **14/14 pass** (register pending, unverified blocked with `EMAIL_NOT_VERIFIED`, verify + single-use, verified login → `/`, resend + 429 rate limit). Build passes (`next build`, 0 errors).
+- An earlier NextAuth-based auth suite (`qa_auth_test.mjs`, 14/14) was removed when auth migrated to Supabase; it is obsolete and not kept. Build passes (`next build`, 0 errors).
