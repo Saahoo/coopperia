@@ -1,8 +1,7 @@
 import { Header } from '@/components/header';
 import { Hero } from '@/components/hero';
-import { PromotionBanner } from '@/components/promotion-banner';
-import { CategoryShowcase } from '@/components/category-showcase';
 import { ProductCatalog } from '@/components/product-catalog';
+import { CategoryNav } from '@/components/category-nav';
 import { AboutSection } from '@/components/about-section';
 import { ContactSection } from '@/components/contact-section';
 import { Footer } from '@/components/footer';
@@ -15,9 +14,8 @@ export default function HomePage() {
       <Header />
       <main className="flex-1">
         <Hero />
-        <PromotionBanner />
-        <CategoryShowcase />
         <ProductCatalog />
+        <CategoryNav />
         <AboutSection />
         <ContactSection />
       </main>
