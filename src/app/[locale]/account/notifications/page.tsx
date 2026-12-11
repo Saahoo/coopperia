@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,7 @@ const TYPE_ICON: Record<string, any> = {
 };
 
 export default function NotificationsPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +41,7 @@ export default function NotificationsPage() {
       setNotifications(data.notifications || []);
       setUnreadCount(data.unreadCount || 0);
     } catch {
-      toast.error('Failed to load notifications');
+      toast.error(getT(locale, 'account.notificationsPage.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -70,14 +70,14 @@ export default function NotificationsPage() {
       });
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
       setUnreadCount(0);
-      toast.success('All marked as read');
+      toast.success(getT(locale, 'account.notificationsPage.allReadSuccess'));
     } catch {
-      toast.error('Failed');
+      toast.error(getT(locale, 'account.notificationsPage.markAllError'));
     }
   };
 
   const clearAll = async () => {
-    if (!confirm('Clear all notifications?')) return;
+    if (!confirm(getT(locale, 'account.notificationsPage.clearConfirm'))) return;
     // No delete endpoint; mark all read instead for now
     await markAllRead();
   };
@@ -87,11 +87,13 @@ export default function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="font-playfair text-2xl font-bold">{getT(locale, 'account.notifications')}</h1>
-          <p className="text-sm text-muted-foreground">{unreadCount} unread</p>
+          <p className="text-sm text-muted-foreground">
+          {unreadCount} {getT(locale, 'account.notificationsPage.unread')}
+        </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={markAllRead}><CheckCheck className="mr-2 h-4 w-4" />Mark all read</Button>
-          <Button variant="outline" onClick={clearAll}><Trash2 className="mr-2 h-4 w-4" />Clear</Button>
+          <Button variant="outline" onClick={markAllRead}><CheckCheck className="mr-2 h-4 w-4" />{getT(locale, 'account.notificationsPage.markAllRead')}</Button>
+          <Button variant="outline" onClick={clearAll}><Trash2 className="mr-2 h-4 w-4" />{getT(locale, 'account.notificationsPage.clear')}</Button>
         </div>
       </div>
 
@@ -103,7 +105,7 @@ export default function NotificationsPage() {
             variant={filter === f ? 'default' : 'outline'}
             onClick={() => setFilter(f)}
           >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+            {getT(locale, `account.notificationsPage.filter${f.charAt(0).toUpperCase() + f.slice(1)}`)}
           </Button>
         ))}
       </div>
@@ -115,7 +117,7 @@ export default function NotificationsPage() {
       ) : notifications.length === 0 ? (
         <div className="rounded-xl border bg-card p-12 text-center">
           <Bell className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">No notifications</p>
+          <p className="text-sm text-muted-foreground">{getT(locale, 'account.notificationsPage.empty')}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -131,7 +133,7 @@ export default function NotificationsPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium">{n.title}</p>
-                    {!n.read && <Badge variant="default" className="text-[10px]">New</Badge>}
+                    {!n.read && <Badge variant="default" className="text-[10px]">{getT(locale, 'account.notificationsPage.new')}</Badge>}
                   </div>
                   {n.message && <p className="mt-1 text-sm text-muted-foreground">{n.message}</p>}
                   <p className="mt-1 text-xs text-muted-foreground">{new Date(n.createdAt).toLocaleString()}</p>

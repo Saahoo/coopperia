@@ -3,8 +3,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
+import { formatPrice } from '@/lib/format';
 import { OrderStatusBadge } from '../components';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,8 +33,18 @@ interface Order {
 
 const STATUSES = ['all', 'PENDING', 'PROCESSING', 'SHIPPED', 'ON_THE_WAY', 'DELIVERED', 'CANCELLED', 'REFUNDED'];
 
+const STATUS_KEYS: Record<string, string> = {
+  PENDING: 'account.pending',
+  PROCESSING: 'account.processing',
+  SHIPPED: 'account.shipped',
+  ON_THE_WAY: 'account.onTheWay',
+  DELIVERED: 'account.delivered',
+  CANCELLED: 'account.cancelled',
+  REFUNDED: 'account.refunded',
+};
+
 export default function MyOrdersPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [status, setStatus] = useState('all');
@@ -53,7 +64,7 @@ export default function MyOrdersPage() {
       setOrders(data.orders || []);
       setTotalPages(data.totalPages || 1);
     } catch {
-      toast.error('Failed to load orders');
+      toast.error(getT(locale, 'account.ordersPage.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -71,19 +82,19 @@ export default function MyOrdersPage() {
       const res = await fetch(`/api/account/orders/${id}/rebuy`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      toast.success('Items added to cart');
+      toast.success(getT(locale, 'account.ordersPage.addedToCart'));
     } catch {
-      toast.error('Could not add items to cart');
+      toast.error(getT(locale, 'account.ordersPage.cartError'));
     }
   };
 
   const downloadInvoice = (order: Order) => {
     // Server-rendered invoice would live at /api/account/orders/[id]/invoice; for now export a summary.
     const rows = [
-      ['Order', order.orderNumber],
-      ['Date', new Date(order.createdAt).toLocaleString()],
-      ['Status', order.status],
-      ['Total', `${order.total} ${order.currency}`],
+      [getT(locale, 'account.orderNumber'), order.orderNumber],
+      [getT(locale, 'account.orderDate'), new Date(order.createdAt).toLocaleString(locale)],
+      [getT(locale, 'account.orderStatus'), getT(locale, STATUS_KEYS[order.status] ?? order.status)],
+      [getT(locale, 'account.orderTotal'), formatPrice(order.total, locale)],
     ];
     const csv = rows.map(r => r.join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -93,7 +104,7 @@ export default function MyOrdersPage() {
     a.download = `${order.orderNumber}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Invoice exported');
+    toast.success(getT(locale, 'account.ordersPage.invoiceExported'));
   };
 
   return (
@@ -108,7 +119,7 @@ export default function MyOrdersPage() {
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search order # or email"
+            placeholder={getT(locale, 'account.ordersPage.searchPlaceholder')}
             defaultValue={search}
             onChange={(e) => {
               const v = e.target.value;
@@ -118,23 +129,23 @@ export default function MyOrdersPage() {
           />
         </div>
         <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
-          <SelectTrigger className="w-44"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            {STATUSES.filter(s => s !== 'all').map(s => (
-              <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={sort} onValueChange={(v) => { setSort(v); setPage(1); }}>
-          <SelectTrigger className="w-40"><SelectValue placeholder="Sort" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest">Newest</SelectItem>
-            <SelectItem value="oldest">Oldest</SelectItem>
-            <SelectItem value="highest">Highest total</SelectItem>
-            <SelectItem value="lowest">Lowest total</SelectItem>
-          </SelectContent>
-        </Select>
+                    <SelectTrigger className="w-44"><SelectValue placeholder={getT(locale, 'account.ordersPage.status')} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{getT(locale, 'account.ordersPage.all')}</SelectItem>
+                      {STATUSES.filter(s => s !== 'all').map(s => (
+                        <SelectItem key={s} value={s}>{getT(locale, STATUS_KEYS[s] || s)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={sort} onValueChange={(v) => { setSort(v); setPage(1); }}>
+                    <SelectTrigger className="w-40"><SelectValue placeholder={getT(locale, 'account.ordersPage.sort')} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">{getT(locale, 'account.ordersPage.newest')}</SelectItem>
+                      <SelectItem value="oldest">{getT(locale, 'account.ordersPage.oldest')}</SelectItem>
+                      <SelectItem value="highest">{getT(locale, 'account.ordersPage.highestTotal')}</SelectItem>
+                      <SelectItem value="lowest">{getT(locale, 'account.ordersPage.lowestTotal')}</SelectItem>
+                    </SelectContent>
+                  </Select>
       </div>
 
       {/* Table */}
@@ -146,38 +157,38 @@ export default function MyOrdersPage() {
         ) : orders.length === 0 ? (
           <div className="p-12 text-center">
             <Package className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">No orders found</p>
+            <p className="text-sm text-muted-foreground">{getT(locale, 'account.ordersPage.noOrdersFound')}</p>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Order</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Items</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{getT(locale, 'account.ordersPage.tableOrder')}</TableHead>
+                              <TableHead>{getT(locale, 'account.ordersPage.tableDate')}</TableHead>
+                              <TableHead>{getT(locale, 'account.ordersPage.tableItems')}</TableHead>
+                              <TableHead>{getT(locale, 'account.ordersPage.status')}</TableHead>
+                              <TableHead className="text-right">{getT(locale, 'account.orderTotal')}</TableHead>
+                              <TableHead className="text-right">{getT(locale, 'account.ordersPage.tableActions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {orders.map((o) => (
                 <TableRow key={o.id}>
                   <TableCell className="font-medium">
-                    <Link href={`/account/orders/${o.id}`} className="hover:underline">{o.orderNumber}</Link>
+                    <Link href={`/${locale}/account/orders/${o.id}`} className="hover:underline">{o.orderNumber}</Link>
                   </TableCell>
-                  <TableCell>{new Date(o.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell>{new Date(o.createdAt).toLocaleDateString(locale)}</TableCell>
                   <TableCell>{o.itemCount}</TableCell>
-                  <TableCell><OrderStatusBadge status={o.status} /></TableCell>
-                  <TableCell className="text-right">{o.total} {o.currency}</TableCell>
+                  <TableCell><OrderStatusBadge status={o.status} locale={locale} /></TableCell>
+                  <TableCell className="text-right">{formatPrice(o.total, locale)}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" asChild>
-                      <Link href={`/account/orders/${o.id}`} title="View"><Package className="h-4 w-4" /></Link>
+                      <Link href={`/${locale}/account/orders/${o.id}`} title={getT(locale, 'account.ordersPage.tableOrder')}><Package className="h-4 w-4" /></Link>
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => rebuy(o.id)} title="Buy again">
+                    <Button variant="ghost" size="icon" onClick={() => rebuy(o.id)} title={getT(locale, 'account.orderDetailPage.buyAgain')}>
                       <Repeat2 className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => downloadInvoice(o)} title="Invoice">
+                    <Button variant="ghost" size="icon" onClick={() => downloadInvoice(o)} title={getT(locale, 'account.ordersPage.exportInvoice')}>
                       <Download className="h-4 w-4" />
                     </Button>
                   </TableCell>
@@ -191,7 +202,9 @@ export default function MyOrdersPage() {
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-          <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+          <span className="text-sm text-muted-foreground">
+            {getT(locale, 'account.ordersPage.page')}: {page} / {totalPages}
+          </span>
           <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-4 w-4" /></Button>
         </div>
       )}

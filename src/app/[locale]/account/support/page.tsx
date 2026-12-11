@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,13 +14,13 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 
 export default function SupportPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const params = useSearchParams();
   const preselectedOrder = params.get('orderId') || '';
   const issue = params.get('issue') || '';
 
   const [form, setForm] = useState({
-    name: '', email: '', orderId: preselectedOrder, subject: issue ? 'Delivery problem' : '',
+    name: '', email: '', orderId: preselectedOrder, subject: issue ? getT(locale, 'account.supportPage.deliveryProblem') : '',
     message: '',
   });
   const [saving, setSaving] = useState(false);
@@ -40,10 +40,10 @@ export default function SupportPage() {
         }),
       });
       if (!res.ok) throw new Error();
-      toast.success('Message sent. We will reply shortly.');
+      toast.success(getT(locale, 'account.supportPage.success'));
       setForm({ name: '', email: '', orderId: '', subject: '', message: '' });
     } catch {
-      toast.error('Failed to send message');
+      toast.error(getT(locale, 'account.supportPage.error'));
     } finally {
       setSaving(false);
     }
@@ -53,34 +53,34 @@ export default function SupportPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-playfair text-2xl font-bold">{getT(locale, 'account.support')}</h1>
-        <p className="text-sm text-muted-foreground">How can we help?</p>
+        <p className="text-sm text-muted-foreground">{getT(locale, 'account.supportPage.subtitle')}</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base"><HelpCircle className="h-5 w-5 text-primary" />FAQ</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base"><HelpCircle className="h-5 w-5 text-primary" />{getT(locale, 'account.supportPage.faqTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Find answers to common questions about orders, shipping and returns.</p>
-            <Button variant="link" className="px-0 mt-2" asChild><Link href="/faq">Visit help center</Link></Button>
+            <p className="text-sm text-muted-foreground">{getT(locale, 'account.supportPage.faqDesc')}</p>
+            <Button variant="link" className="px-0 mt-2" asChild><Link href={`/${locale}/faq`}>{getT(locale, 'account.supportPage.faqCta')}</Link></Button>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base"><Mail className="h-5 w-5 text-primary" />Email</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base"><Mail className="h-5 w-5 text-primary" />{getT(locale, 'account.supportPage.emailTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Reach us by email for non-urgent inquiries.</p>
+            <p className="text-sm text-muted-foreground">{getT(locale, 'account.supportPage.emailDesc')}</p>
             <p className="mt-2 text-sm font-medium">support@coopperia.art</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base"><Phone className="h-5 w-5 text-primary" />Phone</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base"><Phone className="h-5 w-5 text-primary" />{getT(locale, 'account.supportPage.phoneTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Call us during business hours.</p>
+            <p className="text-sm text-muted-foreground">{getT(locale, 'account.supportPage.phoneDesc')}</p>
             <p className="mt-2 text-sm font-medium">+90 212 000 00 00</p>
           </CardContent>
         </Card>
@@ -88,37 +88,37 @@ export default function SupportPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><Headphones className="h-5 w-5 text-primary" />Send us a message</CardTitle>
-          <CardDescription>We usually reply within one business day.</CardDescription>
+          <CardTitle className="flex items-center gap-2 text-base"><Headphones className="h-5 w-5 text-primary" />{getT(locale, 'account.supportPage.formTitle')}</CardTitle>
+          <CardDescription>{getT(locale, 'account.supportPage.formDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="name">Your name</Label>
+                <Label htmlFor="name">{getT(locale, 'account.supportPage.name')}</Label>
                 <Input id="name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{getT(locale, 'account.supportPage.email')}</Label>
                 <Input id="email" type="email" value={form.email} onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} required />
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="orderId">Order number (optional)</Label>
+                <Label htmlFor="orderId">{getT(locale, 'account.supportPage.orderNumber')}</Label>
                 <Input id="orderId" value={form.orderId} onChange={(e) => setForm(f => ({ ...f, orderId: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="subject">Subject</Label>
+                <Label htmlFor="subject">{getT(locale, 'account.supportPage.subject')}</Label>
                 <Input id="subject" value={form.subject} onChange={(e) => setForm(f => ({ ...f, subject: e.target.value }))} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="message">Message</Label>
+              <Label htmlFor="message">{getT(locale, 'account.supportPage.message')}</Label>
               <Textarea id="message" rows={5} value={form.message} onChange={(e) => setForm(f => ({ ...f, message: e.target.value }))} required />
             </div>
             <Button type="submit" disabled={saving}>
-              <Send className="mr-2 h-4 w-4" />{saving ? 'Sending…' : 'Send message'}
+              <Send className="mr-2 h-4 w-4" />{saving ? getT(locale, 'account.supportPage.sending') : getT(locale, 'account.supportPage.send')}
             </Button>
           </form>
         </CardContent>

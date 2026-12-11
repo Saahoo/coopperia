@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSupabaseAuth } from '@/lib/supabase/provider';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
-  const { locale } = useStore();
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const isLogin = mode === 'login';

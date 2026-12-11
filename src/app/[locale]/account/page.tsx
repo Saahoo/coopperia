@@ -3,8 +3,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
+import { formatPrice } from '@/lib/format';
 import { OrderStatusBadge } from './components';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,7 @@ interface OrderSummary {
 }
 
 export default function AccountDashboard() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [user, setUser] = useState<any>(null);
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [stats, setStats] = useState({ total: 0, inTransit: 0, delivered: 0 });
@@ -64,10 +65,12 @@ export default function AccountDashboard() {
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const recent = orders.slice(0, 5);
-  const greeting = user?.name ? `Welcome back, ${user.name.split(' ')[0]}` : 'Welcome back';
+  const greeting = user?.name
+    ? `${getT(locale, 'dashboardPage.greeting')}, ${user.name.split(' ')[0]}`
+    : getT(locale, 'dashboardPage.greeting');
 
   const quickLinks = [
-    { href: `/${locale}/account/orders`, icon: Package, label: 'myOrders' },
+    { href: `/${locale}/account/orders`, icon: Package, label: 'orders' },
     { href: `/${locale}/account/wishlist`, icon: Heart, label: 'wishlist' },
     { href: `/${locale}/account/addresses`, icon: MapPin, label: 'addresses' },
     { href: `/${locale}/account/payment-methods`, icon: CreditCard, label: 'paymentMethods' },
@@ -99,18 +102,18 @@ export default function AccountDashboard() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Link href={`/${locale}/shop?sale=true`} className="group relative overflow-hidden rounded-xl bg-primary p-5 text-primary-foreground">
           <Sparkles className="mb-2 h-6 w-6" />
-          <h3 className="font-playfair text-lg font-semibold">Summer Sale</h3>
-          <p className="text-sm opacity-90">Up to 30% off handcrafted copper pieces</p>
+          <h3 className="font-playfair text-lg font-semibold">{getT(locale, 'dashboardPage.summerSale')}</h3>
+          <p className="text-sm opacity-90">{getT(locale, 'dashboardPage.summerSaleDesc')}</p>
           <span className="mt-2 inline-flex items-center text-sm font-medium">
-            Shop the sale <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+            {getT(locale, 'dashboardPage.shopSale')} <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
           </span>
         </Link>
         <Link href={`/${locale}/shop?new=true`} className="group relative overflow-hidden rounded-xl border bg-card p-5">
           <PackageOpen className="mb-2 h-6 w-6 text-primary" />
-          <h3 className="font-playfair text-lg font-semibold">New Arrivals</h3>
-          <p className="text-sm text-muted-foreground">Discover the latest artisan collection</p>
+          <h3 className="font-playfair text-lg font-semibold">{getT(locale, 'dashboardPage.newArrivals')}</h3>
+          <p className="text-sm text-muted-foreground">{getT(locale, 'dashboardPage.newArrivalsDesc')}</p>
           <span className="mt-2 inline-flex items-center text-sm font-medium">
-            Explore <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            {getT(locale, 'dashboardPage.explore')} <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
       </div>
@@ -118,19 +121,19 @@ export default function AccountDashboard() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-center gap-2 text-muted-foreground"><Package className="h-4 w-4" /><span className="text-xs">Total orders</span></div>
+          <div className="flex items-center gap-2 text-muted-foreground"><Package className="h-4 w-4" /><span className="text-xs">{getT(locale, 'dashboardPage.totalOrders')}</span></div>
           <p className="mt-2 text-2xl font-semibold">{stats.total}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-center gap-2 text-muted-foreground"><Truck className="h-4 w-4" /><span className="text-xs">On the way</span></div>
+          <div className="flex items-center gap-2 text-muted-foreground"><Truck className="h-4 w-4" /><span className="text-xs">{getT(locale, 'dashboardPage.onTheWay')}</span></div>
           <p className="mt-2 text-2xl font-semibold">{stats.inTransit}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="h-4 w-4" /><span className="text-xs">Delivered</span></div>
+          <div className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="h-4 w-4" /><span className="text-xs">{getT(locale, 'dashboardPage.delivered')}</span></div>
           <p className="mt-2 text-2xl font-semibold">{stats.delivered}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-center gap-2 text-muted-foreground"><Heart className="h-4 w-4" /><span className="text-xs">Wishlist</span></div>
+          <div className="flex items-center gap-2 text-muted-foreground"><Heart className="h-4 w-4" /><span className="text-xs">{getT(locale, 'dashboardPage.wishlist')}</span></div>
           <p className="mt-2 text-2xl font-semibold">{wishlistCount}</p>
         </div>
       </div>
@@ -138,7 +141,7 @@ export default function AccountDashboard() {
       {/* Quick links + Recent orders */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-xl border bg-card p-4 lg:col-span-1">
-          <h2 className="mb-3 font-semibold">Quick links</h2>
+          <h2 className="mb-3 font-semibold">{getT(locale, 'dashboardPage.quickLinks')}</h2>
           <div className="grid grid-cols-2 gap-2">
             {quickLinks.map((l) => (
               <Link key={l.href} href={l.href} className="flex items-center gap-2 rounded-lg border p-3 text-sm hover:bg-accent">
@@ -151,14 +154,17 @@ export default function AccountDashboard() {
 
         <div className="rounded-xl border bg-card lg:col-span-2">
           <div className="flex items-center justify-between border-b px-4 py-3">
-            <h2 className="font-semibold">Recent orders</h2>
+            <h2 className="font-semibold">{getT(locale, 'dashboardPage.recentOrders')}</h2>
             <Link href={`/${locale}/account/orders`} className="flex items-center text-sm text-primary hover:underline">
-              View all <ArrowRight className="ml-1 h-4 w-4" />
+              {getT(locale, 'dashboardPage.viewAll')} <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </div>
           {recent.length === 0 ? (
             <div className="p-6 text-center text-sm text-muted-foreground">
-              No orders yet. <Link href={`/${locale}/shop`} className="text-primary hover:underline">Start shopping</Link>
+              {getT(locale, 'dashboardPage.noOrders')}{' '}
+              <Link href={`/${locale}/shop`} className="text-primary hover:underline">
+                {getT(locale, 'dashboardPage.startShopping')}
+              </Link>
             </div>
           ) : (
             <ul className="divide-y divide-border">
@@ -172,10 +178,13 @@ export default function AccountDashboard() {
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{o.orderNumber}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleDateString()} · {o.itemCount} items</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(o.createdAt).toLocaleDateString(locale)} · {o.itemCount}{' '}
+                        {getT(locale, 'dashboardPage.items')}
+                      </p>
                     </div>
-                    <OrderStatusBadge status={o.status} />
-                    <span className="text-sm font-medium">{o.total} {o.currency}</span>
+                    <OrderStatusBadge status={o.status} locale={locale} />
+                    <span className="text-sm font-medium">{formatPrice(o.total, locale)}</span>
                   </Link>
                 </li>
               ))}
@@ -188,8 +197,8 @@ export default function AccountDashboard() {
       <div className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
         <Shield className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
         <div className="text-muted-foreground">
-          <p className="font-medium text-foreground">Your data is safe</p>
-          <p>You can download your personal data or close your account anytime from Settings.</p>
+          <p className="font-medium text-foreground">{getT(locale, 'dashboardPage.dataSafe')}</p>
+          <p>{getT(locale, 'dashboardPage.dataSafeDesc')}</p>
         </div>
       </div>
     </div>

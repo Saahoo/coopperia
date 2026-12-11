@@ -3,8 +3,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
+import { formatPrice } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,7 +26,7 @@ interface WishlistItem {
 }
 
 export default function WishlistPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -36,7 +37,7 @@ export default function WishlistPage() {
       const data = await res.json();
       setItems(data.items || []);
     } catch {
-      toast.error('Failed to load wishlist');
+      toast.error(getT(locale, 'account.wishlistPage.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -49,9 +50,9 @@ export default function WishlistPage() {
       const res = await fetch(`/api/account/wishlist/${productId}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       setItems(prev => prev.filter(i => i.productId !== productId));
-      toast.success('Removed from wishlist');
+      toast.success(getT(locale, 'account.wishlistPage.removed'));
     } catch {
-      toast.error('Failed to remove');
+      toast.error(getT(locale, 'account.wishlistPage.removeError'));
     }
   };
 
@@ -63,10 +64,10 @@ export default function WishlistPage() {
         body: JSON.stringify({ productId, quantity: 1 }),
       });
       if (!res.ok) throw new Error();
-      toast.success('Added to cart');
+      toast.success(getT(locale, 'account.wishlistPage.addedToCart'));
       remove(productId);
     } catch {
-      toast.error('Could not add to cart');
+      toast.error(getT(locale, 'account.wishlistPage.addCartError'));
     }
   };
 
@@ -74,7 +75,9 @@ export default function WishlistPage() {
     <div className="space-y-4">
       <div>
         <h1 className="font-playfair text-2xl font-bold">{getT(locale, 'account.wishlist')}</h1>
-        <p className="text-sm text-muted-foreground">{items.length} saved items</p>
+        <p className="text-sm text-muted-foreground">
+          {items.length} {getT(locale, 'account.wishlistPage.savedItems')}
+        </p>
       </div>
 
       {isLoading ? (
@@ -84,8 +87,8 @@ export default function WishlistPage() {
       ) : items.length === 0 ? (
         <div className="rounded-xl border bg-card p-12 text-center">
           <Heart className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">Your wishlist is empty</p>
-          <Button asChild className="mt-4"><Link href={`/${locale}/shop`}>Browse products</Link></Button>
+          <p className="text-sm text-muted-foreground">{getT(locale, 'account.wishlistPage.empty')}</p>
+          <Button asChild className="mt-4"><Link href={`/${locale}/shop`}>{getT(locale, 'account.wishlistPage.browseProducts')}</Link></Button>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -102,14 +105,14 @@ export default function WishlistPage() {
                   )}
                 </Link>
                 <div className="p-3">
-                  {!p.isActive && <Badge variant="destructive" className="mb-1">Unavailable</Badge>}
+                  {!p.isActive && <Badge variant="destructive" className="mb-1">{getT(locale, 'account.wishlistPage.unavailable')}</Badge>}
                   <Link href={`/${locale}/product/${p.slug}`} className="text-sm font-medium hover:underline line-clamp-2">{p.name}</Link>
-                  <p className="mt-1 text-sm font-semibold">{p.price}</p>
+                  <p className="mt-1 text-sm font-semibold">{formatPrice(p.price, locale)}</p>
                   <div className="mt-3 flex gap-2">
                     <Button size="sm" className="flex-1" onClick={() => addToCart(p.id)} disabled={!p.isActive}>
-                      <ShoppingCart className="mr-1 h-4 w-4" />Add to cart
+                      <ShoppingCart className="mr-1 h-4 w-4" />{getT(locale, 'account.wishlistPage.addToCart')}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => remove(p.id)} aria-label="Remove">
+                    <Button size="sm" variant="outline" onClick={() => remove(p.id)} aria-label={getT(locale, 'account.wishlistPage.remove')}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

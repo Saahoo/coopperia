@@ -2,7 +2,7 @@
 
 import { useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Loader2, KeyRound, AlertCircle } from 'lucide-react';
 
 function ResetPasswordForm() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get('token') || '';

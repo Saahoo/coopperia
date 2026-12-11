@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,7 +35,7 @@ interface Review {
 const STAR = [1, 2, 3, 4, 5];
 
 export default function ReviewsPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dialog, setDialog] = useState(false);
@@ -50,7 +50,7 @@ export default function ReviewsPage() {
       const data = await res.json();
       setReviews(data.reviews || []);
     } catch {
-      toast.error('Failed to load reviews');
+      toast.error(getT(locale, 'account.reviewsPage.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -87,25 +87,25 @@ export default function ReviewsPage() {
         const err = await res.json();
         throw new Error(err.error);
       }
-      toast.success(editing ? 'Review updated' : 'Review submitted');
+      toast.success(editing ? getT(locale, 'account.reviewsPage.updated') : getT(locale, 'account.reviewsPage.submitted'));
       setDialog(false);
       fetchReviews();
     } catch (e: any) {
-      toast.error(e.message || 'Failed to save review');
+      toast.error(e.message || getT(locale, 'account.reviewsPage.saveError'));
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Delete this review?')) return;
+    if (!confirm(getT(locale, 'account.reviewsPage.deleteConfirm'))) return;
     try {
       const res = await fetch(`/api/account/reviews/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
-      toast.success('Review deleted');
+      toast.success(getT(locale, 'account.reviewsPage.deleted'));
       fetchReviews();
     } catch {
-      toast.error('Failed to delete');
+      toast.error(getT(locale, 'account.reviewsPage.deleteError'));
     }
   };
 
@@ -114,9 +114,11 @@ export default function ReviewsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-playfair text-2xl font-bold">{getT(locale, 'account.reviews')}</h1>
-          <p className="text-sm text-muted-foreground">{reviews.length} reviews</p>
-        </div>
-        <Button onClick={openNew}><Plus className="mr-2 h-4 w-4" />Write a review</Button>
+          <p className="text-sm text-muted-foreground">
+          {reviews.length} {getT(locale, 'account.reviewsPage.count')}
+        </p>
+      </div>
+      <Button onClick={openNew}><Plus className="mr-2 h-4 w-4" />{getT(locale, 'account.reviewsPage.writeReview')}</Button>
       </div>
 
       {isLoading ? (
@@ -125,7 +127,7 @@ export default function ReviewsPage() {
         </div>
       ) : reviews.length === 0 ? (
         <div className="rounded-xl border bg-card p-12 text-center">
-          <p className="text-sm text-muted-foreground">You haven&apos;t written any reviews yet</p>
+          <p className="text-sm text-muted-foreground">{getT(locale, 'account.reviewsPage.empty')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -133,12 +135,12 @@ export default function ReviewsPage() {
             <div key={r.id} className="rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-medium">{r.product?.name || 'Product'}</p>
+                  <p className="font-medium">{r.product?.name || getT(locale, 'account.reviewsPage.product')}</p>
                   <div className="flex items-center gap-1">
                     {STAR.map(s => (
                       <Star key={s} className={`h-4 w-4 ${s <= r.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted'}`} />
                     ))}
-                    {!r.isPublished && <Badge variant="secondary" className="ml-2">Pending</Badge>}
+                    {!r.isPublished && <Badge variant="secondary" className="ml-2">{getT(locale, 'account.reviewsPage.pending')}</Badge>}
                   </div>
                 </div>
                 <div className="flex gap-1">
@@ -148,7 +150,7 @@ export default function ReviewsPage() {
               </div>
               {r.title && <p className="mt-2 text-sm font-medium">{r.title}</p>}
               {r.body && <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">{r.body}</p>}
-              <p className="mt-2 text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString()}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString(locale)}</p>
             </div>
           ))}
         </div>
@@ -157,23 +159,23 @@ export default function ReviewsPage() {
       <Dialog open={dialog} onOpenChange={setDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit Review' : 'Write a Review'}</DialogTitle>
+            <DialogTitle>{editing ? getT(locale, 'account.reviewsPage.editTitle') : getT(locale, 'account.reviewsPage.newTitle')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             {!editing && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="productId">Product ID</Label>
-                  <Input id="productId" value={form.productId} onChange={(e) => setForm(f => ({ ...f, productId: e.target.value }))} required placeholder="Product ID" />
+                  <Label htmlFor="productId">{getT(locale, 'account.reviewsPage.productId')}</Label>
+                  <Input id="productId" value={form.productId} onChange={(e) => setForm(f => ({ ...f, productId: e.target.value }))} required placeholder={getT(locale, 'account.reviewsPage.productPlaceholder')} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="orderId">Order ID (optional, verifies purchase)</Label>
+                  <Label htmlFor="orderId">{getT(locale, 'account.reviewsPage.orderIdLabel')}</Label>
                   <Input id="orderId" value={form.orderId} onChange={(e) => setForm(f => ({ ...f, orderId: e.target.value }))} />
                 </div>
               </>
             )}
             <div className="space-y-2">
-              <Label htmlFor="rating">Rating</Label>
+              <Label htmlFor="rating">{getT(locale, 'account.reviewsPage.rating')}</Label>
               <Select value={form.rating} onValueChange={(v) => setForm(f => ({ ...f, rating: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -182,16 +184,16 @@ export default function ReviewsPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
+              <Label htmlFor="title">{getT(locale, 'account.reviewsPage.title')}</Label>
               <Input id="title" value={form.title} onChange={(e) => setForm(f => ({ ...f, title: e.target.value }))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="body">Your review</Label>
+              <Label htmlFor="body">{getT(locale, 'account.reviewsPage.yourReview')}</Label>
               <Textarea id="body" rows={4} value={form.body} onChange={(e) => setForm(f => ({ ...f, body: e.target.value }))} />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialog(false)}>Cancel</Button>
-              <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Submit'}</Button>
+              <Button type="button" variant="outline" onClick={() => setDialog(false)}>{getT(locale, 'account.reviewsPage.cancel')}</Button>
+              <Button type="submit" disabled={saving}>{saving ? getT(locale, 'account.reviewsPage.saving') : getT(locale, 'account.reviewsPage.submit')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

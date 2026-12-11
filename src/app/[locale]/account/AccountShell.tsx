@@ -2,7 +2,7 @@
 
 import { useEffect, useState, ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,6 @@ import {
   Shield,
   HelpCircle,
   LogOut,
-  Menu,
-  X,
-  PackageOpen,
 } from 'lucide-react';
 import { useSupabaseAuth } from '@/lib/supabase/provider';
 
@@ -31,11 +28,10 @@ const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/reset-password'
 type NavItem = { href: string; label: string; icon: any };
 
 export function AccountShell({ children }: { children: React.ReactNode }) {
-  const { locale } = useStore();
+  const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const { signOut } = useSupabaseAuth();
 
   const isAuthPage = AUTH_PAGES.some((p) => pathname.includes(p));
@@ -126,7 +122,6 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
       <Link
         key={item.href}
         href={item.href}
-        onClick={() => setMobileOpen(false)}
         className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
           active
             ? 'bg-primary text-primary-foreground'
@@ -142,7 +137,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-muted/30">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 border-r border-border bg-card min-h-screen sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 border-r border-border bg-card sticky lg:top-16 h-[calc(100vh-4rem)]">
         <div className="flex h-16 items-center justify-between px-4 border-b border-border">
           <Link href={`/${locale}/account`} className="font-playfair text-xl font-bold text-foreground">
             coopperia<span className="text-primary">.art</span>
@@ -163,40 +158,13 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <Button
             variant="ghost"
             className="w-full justify-start min-h-[44px] text-muted-foreground"
-            onClick={async () => { await signOut(); window.location.href = '/'; }}
+            onClick={async () => { await signOut(); window.location.href = `/${locale}`; }}
           >
             <LogOut className="mr-2 h-4 w-4" />
             {getT(locale, 'auth.logout')}
           </Button>
         </div>
       </aside>
-
-      {/* Mobile header */}
-      <div className="lg:hidden sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 backdrop-blur px-4">
-        <Link href={`/${locale}/account`} className="font-playfair text-lg font-bold">
-          coopperia<span className="text-primary">.art</span>
-        </Link>
-        <Button variant="ghost" size="icon" className="min-w-[44px] min-h-[44px]" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-      </div>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-black/40" onClick={() => setMobileOpen(false)}>
-          <div className="absolute left-0 top-0 h-full w-72 bg-card shadow-lg overflow-y-auto pt-20" onClick={(e) => e.stopPropagation()}>
-            <nav className="flex flex-col gap-1 p-3">
-              {sections.flatMap((s) => s.items).map(navLink)}
-            </nav>
-            <div className="border-t border-border p-3">
-              <Button variant="ghost" className="w-full justify-start min-h-[44px]" onClick={async () => { await signOut(); window.location.href = '/'; }}>
-                <LogOut className="mr-2 h-4 w-4" />
-                {getT(locale, 'auth.logout')}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Main content */}
       <main className="flex-1 min-w-0 pb-24 lg:pb-8">

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
+import { formatPrice } from '@/lib/format';
 import { Package, Truck, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,17 +22,17 @@ interface OrderRow {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  PENDING: 'Pending',
-  PROCESSING: 'Processing',
-  SHIPPED: 'Shipped',
-  ON_THE_WAY: 'On the way',
-  DELIVERED: 'Delivered',
-  CANCELLED: 'Cancelled',
-  REFUNDED: 'Refunded',
+  PENDING: 'account.pending',
+  PROCESSING: 'account.processing',
+  SHIPPED: 'account.shipped',
+  ON_THE_WAY: 'account.onTheWay',
+  DELIVERED: 'account.delivered',
+  CANCELLED: 'account.cancelled',
+  REFUNDED: 'account.refunded',
 };
 
 export default function TrackIndexPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -96,15 +97,15 @@ export default function TrackIndexPage() {
                 <div className="flex-1 min-w-[180px]">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium">{order.orderNumber}</p>
-                    <Badge variant="secondary">{STATUS_LABEL[order.status] ?? order.status}</Badge>
+                    <Badge variant="secondary">{getT(locale, STATUS_LABEL[order.status] ?? order.status)}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(order.createdAt).toLocaleDateString()} · {order.itemCount} item(s) ·{' '}
-                    {order.total} {order.currency}
+                    {new Date(order.createdAt).toLocaleDateString(locale)} · {order.itemCount} {getT(locale, 'account.trackPage.items')} ·{' '}
+                    {formatPrice(order.total, locale)}
                   </p>
                 </div>
                 <Button asChild variant="outline" size="sm">
-                  <Link href={`/account/track/${order.id}`}>
+                  <Link href={`/${locale}/account/track/${order.id}`}>
                     <Truck className="mr-2 h-4 w-4" />
                     {getT(locale, 'account.track')}
                     <ChevronRight className="ml-1 h-4 w-4" />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/use-locale';
 import { t as getT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,7 +29,7 @@ interface Address {
 const empty = { name: '', street: '', city: '', state: '', postalCode: '', country: 'Turkey', phone: '', isDefault: false };
 
 export default function AddressesPage() {
-  const { locale } = useStore();
+  const locale = useLocale();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dialog, setDialog] = useState(false);
@@ -44,7 +44,7 @@ export default function AddressesPage() {
       const data = await res.json();
       setAddresses(data.addresses || []);
     } catch {
-      toast.error('Failed to load addresses');
+      toast.error(getT(locale, 'account.addressesPage.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -81,11 +81,11 @@ export default function AddressesPage() {
         const err = await res.json();
         throw new Error(err.error);
       }
-      toast.success(editing ? 'Address updated' : 'Address added');
+      toast.success(editing ? getT(locale, 'account.addressesPage.updated') : getT(locale, 'account.addressesPage.added'));
       setDialog(false);
       fetchAddresses();
     } catch (e: any) {
-      toast.error(e.message || 'Failed to save address');
+      toast.error(e.message || getT(locale, 'account.addressesPage.saveError'));
     } finally {
       setSaving(false);
     }
@@ -99,22 +99,22 @@ export default function AddressesPage() {
         body: JSON.stringify({ isDefault: true }),
       });
       if (!res.ok) throw new Error();
-      toast.success('Default address updated');
+      toast.success(getT(locale, 'account.addressesPage.updated'));
       fetchAddresses();
     } catch {
-      toast.error('Failed');
+      toast.error(getT(locale, 'account.addressesPage.saveError'));
     }
   };
 
   const remove = async (a: Address) => {
-    if (!confirm('Delete this address?')) return;
+    if (!confirm(getT(locale, 'account.addressesPage.deleteConfirm'))) return;
     try {
       const res = await fetch(`/api/account/addresses/${a.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
-      toast.success('Address deleted');
+      toast.success(getT(locale, 'account.addressesPage.deleted'));
       fetchAddresses();
     } catch {
-      toast.error('Failed to delete');
+      toast.error(getT(locale, 'account.addressesPage.deleteError'));
     }
   };
 
@@ -123,9 +123,11 @@ export default function AddressesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-playfair text-2xl font-bold">{getT(locale, 'account.addresses')}</h1>
-          <p className="text-sm text-muted-foreground">{addresses.length} addresses</p>
-        </div>
-        <Button onClick={openNew}><Plus className="mr-2 h-4 w-4" />Add address</Button>
+          <p className="text-sm text-muted-foreground">
+          {addresses.length} {getT(locale, 'account.addressesPage.count')}
+        </p>
+      </div>
+      <Button onClick={openNew}><Plus className="mr-2 h-4 w-4" />{getT(locale, 'account.addressesPage.add')}</Button>
       </div>
 
       {isLoading ? (
@@ -135,7 +137,7 @@ export default function AddressesPage() {
       ) : addresses.length === 0 ? (
         <div className="rounded-xl border bg-card p-12 text-center">
           <MapPin className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">No addresses yet</p>
+          <p className="text-sm text-muted-foreground">{getT(locale, 'account.addressesPage.empty')}</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -145,18 +147,18 @@ export default function AddressesPage() {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-primary" />
                   <p className="font-medium">{a.name}</p>
-                  {a.isDefault && <Badge variant="default">Default</Badge>}
+                  {a.isDefault && <Badge variant="default">{getT(locale, 'account.addressesPage.default')}</Badge>}
                 </div>
                 <div className="flex gap-1">
                   {!a.isDefault && (
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDefault(a)} title="Set default">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDefault(a)} title={getT(locale, 'account.addressesPage.setDefault')}>
                       <Star className="h-4 w-4" />
                     </Button>
                   )}
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(a)} title="Edit">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(a)} title={getT(locale, 'account.addressesPage.edit')}>
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => remove(a)} title="Delete">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => remove(a)} title={getT(locale, 'account.addressesPage.delete')}>
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>
@@ -173,46 +175,46 @@ export default function AddressesPage() {
       <Dialog open={dialog} onOpenChange={setDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit Address' : 'New Address'}</DialogTitle>
+            <DialogTitle>{editing ? getT(locale, 'account.addressesPage.editTitle') : getT(locale, 'account.addressesPage.newTitle')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="name">Label / Name</Label>
-                <Input id="name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} required placeholder="Home" />
+                <Label htmlFor="name">{getT(locale, 'account.addressesPage.labelName')}</Label>
+                <Input id="name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} required placeholder={getT(locale, 'account.addressesPage.placeholderHome')} />
               </div>
               <div>
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">{getT(locale, 'account.addressesPage.phone')}</Label>
                 <Input id="phone" value={form.phone} onChange={(e) => setForm(f => ({ ...f, phone: e.target.value }))} />
               </div>
             </div>
             <div>
-              <Label htmlFor="street">Street</Label>
+              <Label htmlFor="street">{getT(locale, 'account.addressesPage.street')}</Label>
               <Input id="street" value={form.street} onChange={(e) => setForm(f => ({ ...f, street: e.target.value }))} required />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="city">City</Label>
+                <Label htmlFor="city">{getT(locale, 'account.addressesPage.city')}</Label>
                 <Input id="city" value={form.city} onChange={(e) => setForm(f => ({ ...f, city: e.target.value }))} required />
               </div>
               <div>
-                <Label htmlFor="state">State / Province</Label>
+                <Label htmlFor="state">{getT(locale, 'account.addressesPage.state')}</Label>
                 <Input id="state" value={form.state} onChange={(e) => setForm(f => ({ ...f, state: e.target.value }))} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="postalCode">Postal code</Label>
+                <Label htmlFor="postalCode">{getT(locale, 'account.addressesPage.postalCode')}</Label>
                 <Input id="postalCode" value={form.postalCode} onChange={(e) => setForm(f => ({ ...f, postalCode: e.target.value }))} required />
               </div>
               <div>
-                <Label htmlFor="country">Country</Label>
+                <Label htmlFor="country">{getT(locale, 'account.addressesPage.country')}</Label>
                 <Input id="country" value={form.country} onChange={(e) => setForm(f => ({ ...f, country: e.target.value }))} />
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialog(false)}>Cancel</Button>
-              <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+              <Button type="button" variant="outline" onClick={() => setDialog(false)}>{getT(locale, 'account.addressesPage.cancel')}</Button>
+              <Button type="submit" disabled={saving}>{saving ? getT(locale, 'account.addressesPage.saving') : getT(locale, 'account.addressesPage.save')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
