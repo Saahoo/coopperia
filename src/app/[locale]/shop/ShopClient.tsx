@@ -167,7 +167,7 @@ export function ShopClient({ categories, categoryLabels, locale, initialCategory
         </motion.div>
 
         {/* Product Grid */}
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {isLoading ? (
             Array.from({ length: 12 }).map((_, i) => (
               <motion.div
