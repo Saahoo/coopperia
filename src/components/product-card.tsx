@@ -45,7 +45,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
-      className="group relative"
+      className="group relative min-w-0"
     >
       <Link
         href={`/${locale}/product/${product.slug}`}
@@ -74,16 +74,16 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
               </div>
             )}
           </div>
-          <div className="p-4">
-            <h3 className="font-playfair text-lg font-semibold leading-tight line-clamp-1">
+          <div className="p-3 sm:p-4">
+            <h3 className="font-playfair text-base font-semibold leading-tight line-clamp-1 sm:text-lg">
               {productName}
             </h3>
-            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+            <p className="mt-1 text-xs text-muted-foreground line-clamp-2 sm:text-sm">
               {productShortDesc}
             </p>
-            <div className="mt-3 flex items-center justify-between pr-12">
+            <div className="mt-2 flex items-center justify-between pr-8 sm:mt-3 sm:pr-12">
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-primary">
+                <span className="text-base font-bold text-primary sm:text-lg">
                   {formatPrice(product.price, locale)}
                 </span>
                 {hasDiscount && (
@@ -100,7 +100,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
         type="button"
         variant="outline"
         size="icon"
-        className="absolute bottom-3 right-3 z-10 h-8 w-8 bg-background/90 backdrop-blur"
+        className="absolute bottom-2 right-2 z-10 h-7 w-7 bg-background/90 backdrop-blur sm:bottom-3 sm:right-3 sm:h-8 sm:w-8"
         onClick={(e) => {
           e.stopPropagation();
           addToCart(product);

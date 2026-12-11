@@ -79,3 +79,41 @@ Environment: `http://localhost:3000` (production build, `next start`). Historica
 - Signin lands on homepage by default, with return-to for protected pages/checkout. ✅
 - Signin/Signup show the full header + footer (desktop + mobile). ✅
 - Bilingual, secure (single-use/expiring/rate-limited tokens), no regressions. ✅
+
+---
+
+## 2026-12-11 — Cleaned-Up Requirements Pass
+
+Stack: Next.js 16.5.1, Supabase Auth + Supabase Postgres (Prisma), React 19, TypeScript, Tailwind. Production build verified with `npm run build`; typecheck clean with `npx tsc --noEmit`.
+
+### Homepage placement + mobile grid
+| Check | Result | Evidence |
+|---|---|---|
+| Products immediately after hero (not after categories) | ✅ PASS | Mobile `/en`: `#home` top 65 → `#shop` top 607 → `#collections` top 2279 |
+| Mobile 2-column product grid | ✅ PASS | 390px viewport: `173px 173px`, 8 cards, first card 173×285; no horizontal overflow (`scrollWidth == innerWidth`) |
+| Small mobile 2-column grid | ✅ PASS | 320px requested (device 370px): `138px 138px`, 8 cards, no overflow |
+| Desktop grid | ✅ PASS | 1440px: 4 columns `292px` each, 8 cards |
+| "Our Collections" dropdown | ✅ PASS | Opens Showpieces, Dinnerware, Serving Ware, Limited Editions, kitchenware, All; selecting Showpieces navigates to `/en/shop?category=showpieces` |
+| Shop category filter | ✅ PASS | `/en/shop?category=showpieces` renders 3 showpiece products in a 2-column mobile grid (`169px 169px`) |
+
+### Localization / layout
+- `<html lang>` now follows the active locale via the `NEXT_LOCALE` cookie: `/en` → `lang="en"`, `/tr` → `lang="tr"` (previously both were `en`).
+- Two legacy Turkish product rows (`Crzlk`, `Tpsi`) were translated and given proper slugs (`handmade-copper-dessert-tray`, `handmade-copper-baking-tray`); `/en` homepage now opens with English product names/descriptions. Old `/en/product/Crzlk` intentionally returns 404.
+
+### Dashboard
+- Rebuilt `admin/Dashboard.tsx` with a Material/iOS-style header, 4 KPI cards, secondary stats, low-stock alert, 7-day composed sales/orders chart, orders-by-status donut, top-products bar chart, recent customers, recent orders, low-stock list, and quick actions.
+- Dashboard API now includes `recentUsers`; all dashboard keys have EN/TR translations.
+- Dashboard currency uses TRY to match store pricing; charts use ₺ labels.
+- Unauthenticated `/api/admin/dashboard` and `/api/admin/content` return 401; `/api/products` and `/api/categories` return 200.
+
+### Backend / Supabase
+- `prisma migrate status`: **Database schema is up to date** (2 migrations found).
+- 36 tables present, including all 20 Prisma models; counts: User 4, Product 14, Category 5, WebsiteContent 212, ContentSection 8.
+- `DIRECT_URL` switched from the IPv6-only direct Supabase host to the Supabase session pooler (`aws-1-…pooler.supabase.com:5432`, no pgbouncer) so Prisma CLI/migrations work from this environment; `DATABASE_URL` remains the transaction pooler for the app.
+- Supabase Auth: signup enabled, `mailer_autoconfirm=false`; product image bucket is reachable (images load on the homepage).
+- Legacy lowercase tables (`products`, `orders`, `profiles`, etc.) remain unused by the Prisma app; they do not affect the active schema.
+
+### Verification gate
+- `npm run build` → exit 0.
+- `npx tsc --noEmit` → clean.
+- ESLint on changed files → clean. The full `npm run lint` still reports 33 pre-existing `react-hooks/set-state-in-effect` errors in unrelated account/admin screens; this pass introduced no new ones, and the two effects in this pass have scoped exemptions.

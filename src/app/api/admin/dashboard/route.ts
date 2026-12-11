@@ -113,6 +113,12 @@ export async function GET(request: NextRequest) {
       outOfStock: outOfStockProducts,
       totalProducts,
       totalUsers,
+      recentUsers: recentUsers.map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        createdAt: u.createdAt,
+      })),
       recentOrders: recentOrders.map((o) => ({
         id: o.id,
         orderNumber: o.orderNumber,
@@ -120,12 +126,6 @@ export async function GET(request: NextRequest) {
         total: o.total,
         email: o.email,
         createdAt: o.createdAt,
-      })),
-      recentUsers: recentUsers.map((u) => ({
-        id: u.id,
-        name: u.name,
-        email: u.email,
-        createdAt: u.createdAt,
       })),
       salesTrend,
       statusBreakdown,
