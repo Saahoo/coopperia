@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { t } from '@/i18n';
+import { useC } from '@/lib/content-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,6 +12,19 @@ import { MapPin, Phone, Mail, Send } from 'lucide-react';
 export function ContactSection() {
   const { locale } = useStore();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+
+  const title = useC(locale, 'home.contact.title', 'contact.title');
+  const subtitle = useC(locale, 'home.contact.subtitle', 'contact.subtitle');
+  const addressLabel = useC(locale, 'home.contact.addressLabel', 'contact.address');
+  const addressValue = useC(locale, 'home.contact.addressValue', 'contact.addressValue');
+  const phoneLabel = useC(locale, 'home.contact.phoneLabel', 'contact.phone');
+  const phoneValue = useC(locale, 'home.contact.phoneValue', 'contact.phoneValue');
+  const emailLabel = useC(locale, 'home.contact.emailLabel', 'contact.emailLabel');
+  const emailValue = useC(locale, 'home.contact.emailValue', 'contact.emailValue');
+  const formNameLabel = useC(locale, 'home.contact.formNameLabel', 'contact.name');
+  const formEmailLabel = useC(locale, 'home.contact.formEmailLabel', 'contact.email');
+  const formMessageLabel = useC(locale, 'home.contact.formMessageLabel', 'contact.message');
+  const submitLabel = useC(locale, 'home.contact.submitLabel', 'contact.send');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,10 +42,10 @@ export function ContactSection() {
           className="text-center"
         >
           <h2 className="font-playfair text-3xl font-bold sm:text-4xl">
-            {t(locale, 'contact.title')}
+            {title}
           </h2>
           <p className="mt-3 text-muted-foreground">
-            {t(locale, 'contact.subtitle')}
+            {subtitle}
           </p>
         </motion.div>
 
@@ -48,7 +61,7 @@ export function ContactSection() {
           >
             <div>
               <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium">
-                {t(locale, 'contact.name')}
+                {formNameLabel}
               </label>
               <Input
                 id="contact-name"
@@ -60,7 +73,7 @@ export function ContactSection() {
             </div>
             <div>
               <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium">
-                {t(locale, 'contact.email')}
+                {formEmailLabel}
               </label>
               <Input
                 id="contact-email"
@@ -73,7 +86,7 @@ export function ContactSection() {
             </div>
             <div>
               <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium">
-                {t(locale, 'contact.message')}
+                {formMessageLabel}
               </label>
               <Textarea
                 id="contact-message"
@@ -89,7 +102,7 @@ export function ContactSection() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90 min-h-[48px]"
             >
               <Send className="mr-2 h-4 w-4" />
-              {t(locale, 'contact.send')}
+              {submitLabel}
             </Button>
           </motion.form>
 
@@ -107,8 +120,8 @@ export function ContactSection() {
                   <MapPin className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold">{t(locale, 'contact.address')}</h4>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t(locale, 'contact.addressValue')}</p>
+                  <h4 className="text-sm font-semibold">{addressLabel}</h4>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{addressValue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -116,8 +129,8 @@ export function ContactSection() {
                   <Phone className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold">{t(locale, 'contact.phone')}</h4>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t(locale, 'contact.phoneValue')}</p>
+                  <h4 className="text-sm font-semibold">{phoneLabel}</h4>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{phoneValue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -125,8 +138,8 @@ export function ContactSection() {
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold">{t(locale, 'contact.emailLabel')}</h4>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t(locale, 'contact.emailValue')}</p>
+                  <h4 className="text-sm font-semibold">{emailLabel}</h4>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{emailValue}</p>
                 </div>
               </div>
             </div>
@@ -140,7 +153,7 @@ export function ContactSection() {
             >
               <div className="flex h-full items-center justify-center text-muted-foreground">
                 <MapPin className="mr-2 h-5 w-5" />
-                <span className="text-sm">{t(locale, 'contact.addressValue')}</span>
+                <span className="text-sm">{addressValue}</span>
               </div>
             </div>
           </motion.div>

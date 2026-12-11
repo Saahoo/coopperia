@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSupabaseAuth } from '@/lib/supabase/provider';
 import { useStore } from '@/lib/store';
+import { useC } from '@/lib/content-context';
 import { t } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -63,6 +64,29 @@ export function Header() {
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const loggedIn = !!user;
+  const homeLabel = useC(locale, 'navigation.header.home', 'nav.home');
+  const shopLabel = useC(locale, 'navigation.header.shop', 'nav.shop');
+  const aboutLabel = useC(locale, 'navigation.header.about', 'nav.about');
+  const contactLabel = useC(locale, 'navigation.header.contact', 'nav.contact');
+  const accountLabel = useC(locale, 'navigation.header.account', 'header.myAccount');
+  const ordersLabel = useC(locale, 'navigation.header.orders', 'header.myOrders');
+  const trackLabel = useC(locale, 'navigation.header.track', 'header.trackCargo');
+  const wishlistLabel = useC(locale, 'navigation.header.wishlist', 'header.wishlist');
+  const logoutLabel = useC(locale, 'navigation.header.logout', 'header.logout');
+  const loginLabel = useC(locale, 'navigation.header.login', 'header.login');
+  const registerLabel = useC(locale, 'navigation.header.register', 'header.register');
+  const navLabels: Record<NavLink, string> = {
+    home: homeLabel,
+    shop: shopLabel,
+    about: aboutLabel,
+    contact: contactLabel,
+  };
+  const accountLabels: Record<string, string> = {
+    myAccount: accountLabel,
+    myOrders: ordersLabel,
+    trackCargo: trackLabel,
+    wishlist: wishlistLabel,
+  };
   const onAuthPage = pathname.includes('/account/login') || pathname.includes('/account/register');
   const userName = user?.name?.split(' ')?.[0] ?? '';
 
@@ -190,7 +214,7 @@ export function Header() {
         <DropdownMenuItem key={item.key} asChild>
           <Link href={accountPath(item.path)} className="flex items-center gap-2">
             <item.icon className="h-4 w-4" />
-            {t(locale, `header.${item.key}`)}
+            {accountLabels[item.key]}
           </Link>
         </DropdownMenuItem>
       ))}
@@ -200,7 +224,7 @@ export function Header() {
         className="flex items-center gap-2 text-destructive focus:text-destructive"
       >
         <LogOut className="h-4 w-4" />
-        {t(locale, 'header.logout')}
+        {logoutLabel}
       </DropdownMenuItem>
     </>
   );
@@ -236,7 +260,7 @@ export function Header() {
                     handleNav(link);
                   }}
                 >
-                  {t(locale, `nav.${link}`)}
+                  {navLabels[link]}
                 </Button>
               ))}
 
@@ -252,7 +276,7 @@ export function Header() {
                       onClick={() => router.push(accountPath(item.path))}
                     >
                       <item.icon className="mr-2 h-4 w-4" />
-                      {t(locale, `header.${item.key}`)}
+                      {accountLabels[item.key]}
                     </Button>
                   ))}
                   <Button
@@ -261,7 +285,7 @@ export function Header() {
                     onClick={async () => { await signOut(); window.location.href = homePath; }}
                   >
                     <LogOut className="mr-2 h-4 w-4" />
-                    {t(locale, 'header.logout')}
+                    {logoutLabel}
                   </Button>
                 </div>
               ) : (
@@ -272,13 +296,13 @@ export function Header() {
                     onClick={() => router.push(loginHref)}
                   >
                     <User className="mr-2 h-4 w-4" />
-                    {t(locale, 'header.login')}
+                    {loginLabel}
                   </Button>
                   <Button
                     className="justify-start min-h-[44px] bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
                     onClick={() => router.push(registerHref)}
                   >
-                    {t(locale, 'header.register')}
+                    {registerLabel}
                   </Button>
                 </div>
               )}
@@ -304,7 +328,7 @@ export function Header() {
               className="min-h-[44px] font-medium"
               onClick={() => handleNav(link)}
             >
-              {t(locale, `nav.${link}`)}
+              {navLabels[link]}
             </Button>
           ))}
         </nav>
@@ -359,13 +383,13 @@ export function Header() {
               ) : (
                 <>
                   <Button variant="ghost" className="min-h-[44px] font-medium" onClick={() => router.push(loginHref)}>
-                    {t(locale, 'header.login')}
+                    {loginLabel}
                   </Button>
                   <Button
                     className="min-h-[44px] bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
                     onClick={() => router.push(registerHref)}
                   >
-                    {t(locale, 'header.register')}
+                    {registerLabel}
                   </Button>
                 </>
               ))}
@@ -397,13 +421,13 @@ export function Header() {
                     <DropdownMenuItem asChild>
                       <Link href={loginHref} className="flex items-center gap-2">
                         <User className="h-4 w-4" />
-                        {t(locale, 'header.login')}
+                        {loginLabel}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href={registerHref} className="flex items-center gap-2">
                         <User className="h-4 w-4" />
-                        {t(locale, 'header.register')}
+                        {registerLabel}
                       </Link>
                     </DropdownMenuItem>
                   </>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { t } from '@/i18n';
+import { useC } from '@/lib/content-context';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -14,6 +15,61 @@ export function Footer() {
   const { locale } = useStore();
   const [email, setEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
+
+  const brandName = useC(locale, 'navigation.footer.brandName', '', 'coopperia.art');
+  const tagline = useC(locale, 'navigation.footer.tagline', 'footer.tagline');
+  const description = useC(locale, 'navigation.footer.description', 'footer.description');
+  const quickLinksTitle = useC(locale, 'navigation.footer.quickLinksTitle', 'footer.quickLinks');
+  const customerServiceTitle = useC(
+    locale,
+    'navigation.footer.customerServiceTitle',
+    'footer.customerService',
+  );
+  const accountTitle = useC(locale, 'navigation.footer.accountTitle', 'footer.account');
+  const newsletterTitle = useC(locale, 'navigation.footer.newsletterTitle', 'footer.newsletter');
+  const newsletterDesc = useC(
+    locale,
+    'navigation.footer.newsletterDesc',
+    'footer.newsletterDesc',
+  );
+  const emailPlaceholder = useC(
+    locale,
+    'navigation.footer.emailPlaceholder',
+    'footer.emailPlaceholder',
+  );
+  const subscribeLabel = useC(locale, 'navigation.footer.subscribeLabel', 'footer.subscribe');
+  const loginLabel = useC(locale, 'navigation.footer.loginLabel', 'footer.login');
+  const registerLabel = useC(locale, 'navigation.footer.registerLabel', 'footer.register');
+  const homeLabel = useC(locale, 'navigation.footer.footerHomeLabel', 'footer.home');
+  const shopLabel = useC(locale, 'navigation.footer.footerShopLabel', 'footer.products');
+  const aboutLabel = useC(locale, 'navigation.footer.footerAboutLabel', 'footer.about');
+  const faqLabel = useC(locale, 'navigation.footer.footerFaqLabel', 'footer.faq');
+  const shippingReturnsLabel = useC(
+    locale,
+    'navigation.footer.footerShippingReturnsLabel',
+    'footer.shippingReturns',
+  );
+  const privacyPolicyLabel = useC(
+    locale,
+    'navigation.footer.footerPrivacyPolicyLabel',
+    'footer.privacyPolicy',
+  );
+  const termsOfServiceLabel = useC(
+    locale,
+    'navigation.footer.footerTermsOfServiceLabel',
+    'footer.termsOfService',
+  );
+  const contactUsLabel = useC(locale, 'navigation.footer.footerContactUsLabel', 'footer.contactUs');
+  const allRightsReserved = useC(
+    locale,
+    'navigation.footer.allRightsReserved',
+    'footer.allRightsReserved',
+  );
+  const followUs = useC(locale, 'navigation.footer.followUs', 'footer.followUs');
+  const socialInstagram = useC(locale, 'navigation.footer.socialInstagram', '', 'https://instagram.com/');
+  const socialFacebook = useC(locale, 'navigation.footer.socialFacebook', '', 'https://facebook.com/');
+  const socialTwitter = useC(locale, 'navigation.footer.socialTwitter', '', 'https://twitter.com/');
+  const socialEmail = useC(locale, 'navigation.footer.socialEmail', '', 'mailto:hello@coopperia.art');
 
   const scrollToSection = (section: string) => {
     if (section === 'home') {
@@ -34,67 +90,69 @@ export function Footer() {
               href={`/${locale}`}
               className="font-playfair text-2xl font-bold text-[#e8ddd0] hover:text-primary transition-colors"
             >
-              coopperia<span className="text-primary">.art</span>
+              {brandName}
             </a>
             <p className="font-playfair text-sm italic text-[#b8a898]">
-              {t(locale, 'footer.tagline')}
+              {tagline}
             </p>
             <p className="text-sm text-[#a89888]">
-              {t(locale, 'footer.description')}
+              {description}
             </p>
             <div className="flex gap-3 pt-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-10 w-10 rounded-full text-[#a89888] hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
+              <a
+                href={socialInstagram}
+                target="_blank"
+                rel="noreferrer"
                 aria-label="Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#a89888] transition-colors hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
               >
                 <Instagram className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-10 w-10 rounded-full text-[#a89888] hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
+              </a>
+              <a
+                href={socialFacebook}
+                target="_blank"
+                rel="noreferrer"
                 aria-label="Facebook"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#a89888] transition-colors hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
               >
                 <Facebook className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-10 w-10 rounded-full text-[#a89888] hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
+              </a>
+              <a
+                href={socialTwitter}
+                target="_blank"
+                rel="noreferrer"
                 aria-label="Twitter"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#a89888] transition-colors hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
               >
                 <Twitter className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-10 w-10 rounded-full text-[#a89888] hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
+              </a>
+              <a
+                href={socialEmail}
                 aria-label="Email"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#a89888] transition-colors hover:bg-[#2d2621] hover:text-primary min-w-[44px] min-h-[44px]"
               >
                 <Mail className="h-4 w-4" />
-              </Button>
+              </a>
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
             <h3 className="mb-4 text-sm font-semibold tracking-wider text-[#c8b8a8]">
-              {t(locale, 'footer.quickLinks')}
+              {quickLinksTitle}
             </h3>
             <ul className="space-y-2.5">
               {[
-                { key: 'home', href: `/${locale}` },
-                { key: 'shop', href: `/${locale}/shop` },
-                { key: 'about', href: `/${locale}/about` },
+                { key: 'home', href: `/${locale}`, label: homeLabel },
+                { key: 'shop', href: `/${locale}/shop`, label: shopLabel },
+                { key: 'about', href: `/${locale}/about`, label: aboutLabel },
               ].map((item) => (
                 <li key={item.key}>
                   <a
                     href={item.href}
                     className="text-sm text-[#a89888] transition-colors hover:text-primary min-h-[32px] block"
                   >
-                    {t(locale, `nav.${item.key}`)}
+                    {item.label}
                   </a>
                 </li>
               ))}
@@ -104,22 +162,34 @@ export function Footer() {
           {/* Customer Service */}
           <div>
             <h3 className="mb-4 text-sm font-semibold tracking-wider text-[#c8b8a8]">
-              {t(locale, 'footer.customerService')}
+              {customerServiceTitle}
             </h3>
             <ul className="space-y-2.5">
               {[
-                { key: 'faq', href: `/${locale}/faq` },
-                { key: 'shippingReturns', href: `/${locale}/shipping-returns` },
-                { key: 'privacyPolicy', href: `/${locale}/privacy-policy` },
-                { key: 'termsOfService', href: `/${locale}/terms-of-service` },
-                { key: 'contactUs', href: `/${locale}/contact` },
+                { key: 'faq', href: `/${locale}/faq`, label: faqLabel },
+                {
+                  key: 'shippingReturns',
+                  href: `/${locale}/shipping-returns`,
+                  label: shippingReturnsLabel,
+                },
+                {
+                  key: 'privacyPolicy',
+                  href: `/${locale}/privacy-policy`,
+                  label: privacyPolicyLabel,
+                },
+                {
+                  key: 'termsOfService',
+                  href: `/${locale}/terms-of-service`,
+                  label: termsOfServiceLabel,
+                },
+                { key: 'contactUs', href: `/${locale}/contact`, label: contactUsLabel },
               ].map((item) => (
                 <li key={item.key}>
                   <a
                     href={item.href}
                     className="text-sm text-[#a89888] transition-colors hover:text-primary min-h-[32px] block"
                   >
-                    {t(locale, `footer.${item.key}`)}
+                    {item.label}
                   </a>
                 </li>
               ))}
@@ -129,7 +199,7 @@ export function Footer() {
           {/* Account */}
           <div>
             <h3 className="mb-4 text-sm font-semibold tracking-wider text-[#c8b8a8]">
-              {t(locale, 'footer.account')}
+              {accountTitle}
             </h3>
             <ul className="space-y-2.5">
               <li>
@@ -138,7 +208,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-sm text-[#a89888] transition-colors hover:text-primary min-h-[32px]"
                 >
                   <LogIn className="h-4 w-4" />
-                  {t(locale, 'footer.login')}
+                  {loginLabel}
                 </Link>
               </li>
               <li>
@@ -147,7 +217,7 @@ export function Footer() {
                   className="flex items-center gap-2 text-sm text-[#a89888] transition-colors hover:text-primary min-h-[32px]"
                 >
                   <UserPlus className="h-4 w-4" />
-                  {t(locale, 'footer.register')}
+                  {registerLabel}
                 </Link>
               </li>
             </ul>
@@ -156,16 +226,16 @@ export function Footer() {
           {/* Newsletter */}
           <div>
             <h3 className="mb-4 text-sm font-semibold tracking-wider text-[#c8b8a8]">
-              {t(locale, 'footer.newsletter')}
+              {newsletterTitle}
             </h3>
             <p className="mb-3 text-sm text-[#a89888]">
-              {t(locale, 'footer.newsletterDesc')}
+              {newsletterDesc}
             </p>
             <div className="flex gap-2">
               <Input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={t(locale, 'footer.emailPlaceholder')}
+                placeholder={emailPlaceholder}
                 className="h-11 flex-1 border-[#3d3530] bg-[#2d2621] text-[#e8ddd0] placeholder:text-[#7a6a5a] focus-visible:ring-primary"
               />
               <Button
@@ -193,7 +263,7 @@ export function Footer() {
                   }
                 }}
               >
-                {t(locale, 'footer.subscribe')}
+                {subscribeLabel}
               </Button>
             </div>
           </div>
@@ -203,11 +273,11 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 py-6 sm:flex-row">
           <p className="text-xs text-[#7a6a5a]">
-            © {new Date().getFullYear()} coopperia.art.{' '}
-            {t(locale, 'footer.allRightsReserved')}
+            © {new Date().getFullYear()} {brandName}.{' '}
+            {allRightsReserved}
           </p>
           <p className="text-xs text-[#7a6a5a]">
-            {t(locale, 'footer.followUs')}
+            {followUs}
           </p>
         </div>
       </div>

@@ -2,17 +2,31 @@
 
 import { useStore } from '@/lib/store';
 import { t } from '@/i18n';
+import { useC, useCImage } from '@/lib/content-context';
 import { motion } from 'framer-motion';
 import { Hammer, Recycle, Landmark } from 'lucide-react';
 
-const values = [
-  { icon: Hammer, titleKey: 'about.craftsmanship', descKey: 'about.craftsmanshipDesc' },
-  { icon: Recycle, titleKey: 'about.sustainability', descKey: 'about.sustainabilityDesc' },
-  { icon: Landmark, titleKey: 'about.heritage', descKey: 'about.heritageDesc' },
-];
-
 export function AboutSection() {
   const { locale } = useStore();
+  const aboutImage = useCImage(locale, 'home.about.image');
+  const title = useC(locale, 'home.about.title', 'about.title');
+  const subtitle = useC(locale, 'home.about.subtitle', 'about.subtitle');
+  const p1 = useC(locale, 'home.about.p1', 'about.p1');
+  const p2 = useC(locale, 'home.about.p2', 'about.p2');
+  const p3 = useC(locale, 'home.about.p3', 'about.p3');
+  const p4 = useC(locale, 'home.about.p4', 'about.p4');
+  const valuesTitle = useC(locale, 'home.about.valuesTitle', 'about.values');
+  const value1Title = useC(locale, 'home.about.value1Title', 'about.craftsmanship');
+  const value1Desc = useC(locale, 'home.about.value1Desc', 'about.craftsmanshipDesc');
+  const value2Title = useC(locale, 'home.about.value2Title', 'about.sustainability');
+  const value2Desc = useC(locale, 'home.about.value2Desc', 'about.sustainabilityDesc');
+  const value3Title = useC(locale, 'home.about.value3Title', 'about.heritage');
+  const value3Desc = useC(locale, 'home.about.value3Desc', 'about.heritageDesc');
+  const values = [
+    { icon: Hammer, title: value1Title, desc: value1Desc },
+    { icon: Recycle, title: value2Title, desc: value2Desc },
+    { icon: Landmark, title: value3Title, desc: value3Desc },
+  ];
 
   return (
     <section id="about" className="py-16 sm:py-20">
@@ -25,10 +39,10 @@ export function AboutSection() {
           className="text-center"
         >
           <h2 className="font-playfair text-3xl font-bold sm:text-4xl">
-            {t(locale, 'about.title')}
+            {title}
           </h2>
           <p className="mt-2 font-playfair text-lg text-primary italic">
-            {t(locale, 'about.subtitle')}
+            {subtitle}
           </p>
         </motion.div>
 
@@ -47,14 +61,23 @@ export function AboutSection() {
                   'linear-gradient(135deg, #2a1810 0%, #4a2a1a 40%, #8b5e3c 100%)',
               }}
             />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center text-white/70">
-                <span className="font-playfair text-6xl font-bold">C</span>
-                <p className="mt-2 text-sm tracking-[0.3em] uppercase">
-                  {t(locale, 'about.website')}
-                </p>
+            {aboutImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={aboutImage}
+                alt={title}
+                className="relative h-full w-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center text-white/70">
+                  <span className="font-playfair text-6xl font-bold">C</span>
+                  <p className="mt-2 text-sm tracking-[0.3em] uppercase">
+                    {t(locale, 'about.website')}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
           </motion.div>
 
           <motion.div
@@ -65,16 +88,16 @@ export function AboutSection() {
             className="space-y-4"
           >
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {t(locale, 'about.p1')}
+              {p1}
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {t(locale, 'about.p2')}
+              {p2}
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {t(locale, 'about.p3')}
+              {p3}
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {t(locale, 'about.p4')}
+              {p4}
             </p>
           </motion.div>
         </div>
@@ -87,12 +110,12 @@ export function AboutSection() {
           className="mt-16"
         >
           <h3 className="text-center font-playfair text-2xl font-bold">
-            {t(locale, 'about.values')}
+            {valuesTitle}
           </h3>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
             {values.map((val, index) => (
               <motion.div
-                key={val.titleKey}
+                key={val.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -103,10 +126,10 @@ export function AboutSection() {
                   <val.icon className="h-6 w-6 text-primary" />
                 </div>
                 <h4 className="mt-4 font-playfair text-lg font-bold">
-                  {t(locale, val.titleKey)}
+                  {val.title}
                 </h4>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {t(locale, val.descKey)}
+                  {val.desc}
                 </p>
               </motion.div>
             ))}

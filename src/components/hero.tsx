@@ -1,13 +1,28 @@
 'use client';
 
 import { useStore } from '@/lib/store';
-import { t } from '@/i18n';
+import { useC, useCImage } from '@/lib/content-context';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, ChevronDown, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export function Hero() {
   const { locale } = useStore();
+  const ctaLink = useC(locale, 'home.hero.ctaLink', '', '/shop');
+  const secondarySection = useC(locale, 'home.hero.ctaSecondarySection', '', 'about');
+  const heroImage = useCImage(locale, 'home.hero.image');
+  const heroImageOpacity = Number(useC(locale, 'home.hero.imageOpacity', '', '0.35')) || 0.35;
+  const heroTitle = useC(locale, 'home.hero.title', 'hero.title');
+  const heroSubtitle = useC(locale, 'home.hero.subtitle', 'hero.subtitle');
+  const ctaLabel = useC(locale, 'home.hero.ctaLabel', 'hero.cta');
+  const ctaSecondaryLabel = useC(locale, 'home.hero.ctaSecondaryLabel', 'hero.ctaSecondary');
+  const badgeText = useC(locale, 'home.hero.badgeText', 'hero.artisanBadge');
+  const badgeSubtext = useC(locale, 'home.hero.badgeSubtext', 'hero.since');
+  const scrollLabel = useC(locale, 'home.hero.scrollLabel', 'hero.scroll');
+  const withLocale = (href: string) =>
+    /^https?:\/\//i.test(href)
+      ? href
+      : `/${locale}${href.startsWith('/') ? href : `/${href}`}`;
 
   const scrollToSection = (section: string) => {
     const el = document.getElementById(section);
@@ -27,6 +42,16 @@ export function Hero() {
             'linear-gradient(135deg, #1a0f0a 0%, #2a1810 8%, #3d2218 18%, #5c3520 30%, #7a4a2e 42%, #9b6b42 54%, #b8845a 64%, #c49568 72%, #d4a878 80%, #e0bf94 88%, #ecd4b0 94%, #f5e6d0 100%)',
         }}
       />
+
+      {heroImage && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={heroImage}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ opacity: Math.max(0, Math.min(1, heroImageOpacity)) }}
+        />
+      )}
 
       {/* CSS-only shimmer/particle effect overlay */}
       <div className="absolute inset-0 hero-shimmer" />
@@ -52,27 +77,29 @@ export function Hero() {
           className="max-w-2xl"
         >
           <h1 className="font-playfair text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
-            {t(locale, 'hero.title')}
+            {heroTitle}
           </h1>
           <p className="mt-6 text-lg text-white/80 sm:text-xl">
-            {t(locale, 'hero.subtitle')}
+            {heroSubtitle}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
+              asChild
               size="lg"
               className="bg-white text-[#4a2a1a] hover:bg-white/90 font-semibold min-h-[48px] text-base"
-              onClick={() => scrollToSection('shop')}
             >
-              {t(locale, 'hero.cta')}
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <a href={withLocale(ctaLink || '/shop')}>
+                {ctaLabel}
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </a>
             </Button>
             <Button
               size="lg"
               variant="outline"
               className="border-white/40 text-white hover:bg-white/10 hover:text-white font-semibold min-h-[48px] text-base"
-              onClick={() => scrollToSection('about')}
+              onClick={() => scrollToSection(secondarySection || 'about')}
             >
-              {t(locale, 'hero.ctaSecondary')}
+              {ctaSecondaryLabel}
             </Button>
           </div>
 
@@ -88,12 +115,10 @@ export function Hero() {
             </div>
             <div>
               <p className="text-sm font-medium text-white/90">
-                {locale === 'en'
-                  ? 'Handcrafted by Master Artisans in Istanbul'
-                  : 'İstanbul\'da Usta Zanaatkarlar Tarafından El Yapımı'}
+                {badgeText}
               </p>
               <p className="text-xs text-white/50">
-                {locale === 'en' ? 'Since 1998' : '1998\'den beri'}
+                {badgeSubtext}
               </p>
             </div>
           </motion.div>
@@ -107,7 +132,7 @@ export function Hero() {
           className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 sm:bottom-8"
         >
           <span className="text-xs uppercase tracking-widest text-white/40">
-            {locale === 'en' ? 'Scroll' : 'Kaydır'}
+            {scrollLabel}
           </span>
           <motion.div
             animate={{ y: [0, 8, 0] }}

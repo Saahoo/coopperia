@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { createT } from '@/i18n';
+import { useC } from '@/lib/content-context';
 import { ProductCard } from '@/components/product-card';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +35,10 @@ interface ShopClientProps {
 export function ShopClient({ categories, categoryLabels, locale, initialCategory, initialPage, initialSort }: ShopClientProps) {
   const { activeSection, setActiveSection } = useStore();
   const t = createT(locale as any);
+  const shopTitle = useC(locale, 'shop.catalog.title', 'products.title');
+  const shopSubtitle = useC(locale, 'shop.catalog.subtitle', 'products.subtitle');
+  const filterAllLabel = useC(locale, 'shop.catalog.filterAll', 'products.filterAll');
+  const sortLabel = useC(locale, 'shop.catalog.sortLabel', 'products.sortBy');
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -47,7 +52,7 @@ export function ShopClient({ categories, categoryLabels, locale, initialCategory
   const [total, setTotal] = useState(0);
 
   const filterOptions = [
-    { value: 'all', label: t('products.filterAll') },
+    { value: 'all', label: filterAllLabel },
     ...categories.map((cat) => ({ value: cat.slug, label: categoryLabels[cat.slug] ?? cat.name })),
   ];
 
@@ -116,10 +121,10 @@ export function ShopClient({ categories, categoryLabels, locale, initialCategory
           className="text-center"
         >
           <h2 className="font-playfair text-3xl font-bold sm:text-4xl">
-            {t('products.title')}
+            {shopTitle}
           </h2>
           <p className="mt-3 text-muted-foreground">
-            {t('products.subtitle')}
+            {shopSubtitle}
           </p>
         </motion.div>
 
@@ -149,7 +154,7 @@ export function ShopClient({ categories, categoryLabels, locale, initialCategory
           {/* Sort dropdown */}
           <Select value={sort} onValueChange={(v) => setSort(v as any)}>
             <SelectTrigger className="w-full min-h-[44px] sm:w-[220px]">
-              <SelectValue placeholder={t('products.sortBy')} />
+              <SelectValue placeholder={sortLabel} />
             </SelectTrigger>
             <SelectContent>
               {sortOptions.map((opt) => (

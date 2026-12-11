@@ -35,6 +35,41 @@ enum PaymentStatus {
   PARTIALLY_REFUNDED
 }
 
+enum ContentType {
+  TEXT
+  TEXTAREA
+  IMAGE
+  URL
+  JSON
+}
+
+model ContentSection {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String?
+  enabled     Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WebsiteContent {
+  id           String    @id @default(cuid())
+  key          String
+  locale       String
+  type         ContentType @default(TEXT)
+  value        String    @default("")
+  draftValue   String?
+  updatedById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([key, locale])
+  @@index([key])
+  @@index([locale])
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String    @unique

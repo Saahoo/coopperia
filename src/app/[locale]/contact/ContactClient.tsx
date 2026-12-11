@@ -1,7 +1,7 @@
 'use client';
 
 import { useStore } from '@/lib/store';
-import { t as getT } from '@/i18n';
+import { useC } from '@/lib/content-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,9 +16,23 @@ interface ContactClientProps {
 
 export function ContactClient({ locale }: ContactClientProps) {
   const { setActiveSection } = useStore();
-  const t = (key: string) => getT(locale, `contact.${key}`);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const pageTitle = useC(locale, 'contact.page.title', 'contact.title');
+  const pageSubtitle = useC(locale, 'contact.page.subtitle', 'contact.subtitle');
+  const nameLabel = useC(locale, 'contact.page.nameLabel', 'contact.name');
+  const emailLabel = useC(locale, 'contact.page.emailLabel', 'contact.email');
+  const messageLabel = useC(locale, 'contact.page.messageLabel', 'contact.message');
+  const submitLabel = useC(locale, 'contact.page.submitLabel', 'contact.send');
+  const addressLabel = useC(locale, 'contact.page.addressLabel', 'contact.address');
+  const addressValue = useC(locale, 'contact.page.addressValue', 'contact.addressValue');
+  const phoneLabel = useC(locale, 'contact.page.phoneLabel', 'contact.phone');
+  const phoneValue = useC(locale, 'contact.page.phoneValue', 'contact.phoneValue');
+  const emailDetailLabel = useC(locale, 'contact.page.emailDetailLabel', 'contact.emailLabel');
+  const emailDetailValue = useC(locale, 'contact.page.emailDetailValue', 'contact.emailValue');
+  const sentSuccess = useC(locale, 'contact.page.sentSuccess', 'contact.sentSuccess');
+  const sentError = useC(locale, 'contact.page.sentError', 'contact.sentError');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,13 +46,13 @@ export function ContactClient({ locale }: ContactClientProps) {
       });
       
       if (response.ok) {
-        toast.success(t('sentSuccess'));
+        toast.success(sentSuccess);
         setFormData({ name: '', email: '', message: '' });
       } else {
-        toast.error(t('sentError'));
+        toast.error(sentError);
       }
     } catch {
-      toast.error(t('sentError'));
+      toast.error(sentError);
     } finally {
       setIsSubmitting(false);
     }
@@ -64,10 +78,10 @@ export function ContactClient({ locale }: ContactClientProps) {
           className="text-center"
         >
           <h2 className="font-playfair text-3xl font-bold sm:text-4xl">
-            {t('title')}
+            {pageTitle}
           </h2>
           <p className="mt-3 text-muted-foreground">
-            {t('subtitle')}
+            {pageSubtitle}
           </p>
         </motion.div>
 
@@ -83,7 +97,7 @@ export function ContactClient({ locale }: ContactClientProps) {
           >
             <div>
               <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium">
-                {t('name')}
+                {nameLabel}
               </label>
               <Input
                 id="contact-name"
@@ -95,7 +109,7 @@ export function ContactClient({ locale }: ContactClientProps) {
             </div>
             <div>
               <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium">
-                {t('email')}
+                {emailLabel}
               </label>
               <Input
                 id="contact-email"
@@ -108,7 +122,7 @@ export function ContactClient({ locale }: ContactClientProps) {
             </div>
             <div>
               <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium">
-                {t('message')}
+                {messageLabel}
               </label>
               <Textarea
                 id="contact-message"
@@ -124,7 +138,7 @@ export function ContactClient({ locale }: ContactClientProps) {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90 min-h-[48px]"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Sending...' : t('send')}
+              {isSubmitting ? 'Sending...' : submitLabel}
             </Button>
           </motion.form>
 
@@ -142,8 +156,8 @@ export function ContactClient({ locale }: ContactClientProps) {
                   <MapPin className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold">{t('address')}</h4>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t('addressValue')}</p>
+                  <h4 className="text-sm font-semibold">{addressLabel}</h4>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{addressValue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -151,8 +165,8 @@ export function ContactClient({ locale }: ContactClientProps) {
                   <Phone className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold">{t('phone')}</h4>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t('phoneValue')}</p>
+                  <h4 className="text-sm font-semibold">{phoneLabel}</h4>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{phoneValue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -160,8 +174,8 @@ export function ContactClient({ locale }: ContactClientProps) {
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold">{t('emailLabel')}</h4>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t('emailValue')}</p>
+                  <h4 className="text-sm font-semibold">{emailDetailLabel}</h4>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{emailDetailValue}</p>
                 </div>
               </div>
             </div>
@@ -175,7 +189,7 @@ export function ContactClient({ locale }: ContactClientProps) {
             >
               <div className="flex h-full items-center justify-center text-muted-foreground">
                 <MapPin className="mr-2 h-5 w-5" />
-                <span className="text-sm">{t('addressValue')}</span>
+                <span className="text-sm">{addressValue}</span>
               </div>
             </div>
           </motion.div>

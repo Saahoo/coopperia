@@ -27,6 +27,7 @@ import {
   Mail,
   Database,
   UserCog,
+  LayoutTemplate,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -85,6 +86,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       title: 'content',
       items: [
         { href: '/admin/posts', label: 'posts', icon: FileText },
+        { href: '/admin/content', label: 'websiteContent', icon: LayoutTemplate },
       ],
     },
     {
