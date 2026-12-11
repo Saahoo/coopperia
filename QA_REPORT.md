@@ -99,6 +99,7 @@ Stack: Next.js 16.5.1, Supabase Auth + Supabase Postgres (Prisma), React 19, Typ
 ### Localization / layout
 - `<html lang>` now follows the active locale via the `NEXT_LOCALE` cookie: `/en` → `lang="en"`, `/tr` → `lang="tr"` (previously both were `en`).
 - Two legacy Turkish product rows (`Crzlk`, `Tpsi`) were translated and given proper slugs (`handmade-copper-dessert-tray`, `handmade-copper-baking-tray`); `/en` homepage now opens with English product names/descriptions. Old `/en/product/Crzlk` intentionally returns 404.
+- Product detail pages convert Prisma `weight` (alongside price fields) to plain numbers before passing products to client components; `/en/product/sultan-copper-jug` renders with no Decimal serialization warning.
 
 ### Dashboard
 - Rebuilt `admin/Dashboard.tsx` with a Material/iOS-style header, 4 KPI cards, secondary stats, low-stock alert, 7-day composed sales/orders chart, orders-by-status donut, top-products bar chart, recent customers, recent orders, low-stock list, and quick actions.

@@ -80,26 +80,30 @@ export default async function ProductDetailPage({ params }: Props) {
     },
   });
 
-  // Transform product to match the client component interface
-  const transformedProduct = {
-    ...product,
-    price: Number(product.price),
-    originalPrice: product.originalPrice != null ? Number(product.originalPrice) : null,
-    shortDesc: product.shortDesc || '',
-    description: product.description || product.shortDesc || '',
-    image: product.images[0] || '',
-    inStock: product.stock > 0,
-  };
+  // Transform product to match the client component interface.
+    // Convert Prisma Decimals to plain numbers so Next.js can serialize them
+    // to client components without warnings/data loss.
+    const transformedProduct = {
+      ...product,
+      price: Number(product.price),
+      originalPrice: product.originalPrice != null ? Number(product.originalPrice) : null,
+      weight: product.weight != null ? Number(product.weight) : null,
+      shortDesc: product.shortDesc || '',
+      description: product.description || product.shortDesc || '',
+      image: product.images[0] || '',
+      inStock: product.stock > 0,
+    };
 
-  const transformedRelatedProducts = relatedProducts.map((p) => ({
-    ...p,
-    price: Number(p.price),
-    originalPrice: p.originalPrice != null ? Number(p.originalPrice) : null,
-    shortDesc: p.shortDesc || '',
-    description: p.description || p.shortDesc || '',
-    image: p.images[0] || '',
-    inStock: p.stock > 0,
-  }));
+    const transformedRelatedProducts = relatedProducts.map((p) => ({
+      ...p,
+      price: Number(p.price),
+      originalPrice: p.originalPrice != null ? Number(p.originalPrice) : null,
+      weight: p.weight != null ? Number(p.weight) : null,
+      shortDesc: p.shortDesc || '',
+      description: p.description || p.shortDesc || '',
+      image: p.images[0] || '',
+      inStock: p.stock > 0,
+    }));
 
   return (
     <div className="flex min-h-screen flex-col">
