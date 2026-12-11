@@ -19,7 +19,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, index = 0 }: ProductCardProps) {
   const pathname = usePathname();
-  const locale = pathname.startsWith('/tr/') ? 'tr' : 'en';
+  const locale = pathname === '/tr' || pathname.startsWith('/tr/') ? 'tr' : 'en';
   const { addToCart } = useStore();
 
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;

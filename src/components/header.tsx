@@ -94,6 +94,16 @@ export function Header() {
       return;
     }
 
+    // "home" means the top of the document. The hero starts below the sticky
+    // header, so asking for the hero to sit 80px down would calculate a
+    // negative offset and keep resetting the page to the top.
+    if (section === 'home') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      setActiveSection('home');
+      setPendingScroll(null);
+      return;
+    }
+
     const HEADER_OFFSET = 80;
     let cancelled = false;
     let attempts = 0;
